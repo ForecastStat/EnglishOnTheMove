@@ -2754,6 +2754,12 @@ function matchSay(target,said){const W=wordsOf(target),T=W.flatMap((x,i)=>x.t.ma
  return{pct:n?Math.round(100*ok.filter(Boolean).length/n):0,html:W.map((x,i)=>`<span class="wd ${wOk[i]?"ok":"no"}">${esc(x.w)}</span>`).join(" ")}}
 const SPK={tok:0,rec:null};
 function stopRec(){if(SPK.rec){try{SPK.rec.abort()}catch(e){}SPK.rec=null}}
+function srvHelp(){return`<div class="mhelp"><b style="margin-top:0">Se il microfono è già permesso</b><ol>
+ <li>Apri il corso direttamente in Chrome (non dall'icona sulla schermata Home) e riprova.</li>
+ <li>Android: il riconoscimento vocale di Chrome usa i servizi di Google. Controlla che l'app <b style="display:inline;margin:0">Google</b> sia attiva e aggiornata (Impostazioni › App › Google) e che nel Play Store siano aggiornati Chrome e Google.</li>
+ <li>Chiudi le altre app che potrebbero usare il microfono (registratore, chiamate, assistente vocale) e riprova.</li>
+ <li>Se ancora non va, riavvia il telefono.</li></ol></div>`}
+
 function micHelp(){return`<div class="mhelp"><b style="margin-top:0">Come attivare il microfono</b>
  <b>Android (Chrome)</b><ol><li>Tocca l'icona a sinistra dell'indirizzo, in alto (il lucchetto o le due linee).</li><li>Tocca «Autorizzazioni» o «Impostazioni sito» › «Microfono» › «Consenti».</li><li>Se non lo trovi: Impostazioni del telefono › App › Chrome › Autorizzazioni › Microfono › «Consenti solo mentre l'app è in uso».</li><li>Ricarica la pagina e riprova.</li></ol>
  <b>iPhone (Safari)</b><ol><li>Tocca «aA» (o l'icona a sinistra) nella barra dell'indirizzo › «Impostazioni sito web» › «Microfono» › «Consenti».</li><li>Oppure: Impostazioni dell'iPhone › Safari › Microfono › «Consenti».</li><li>Se ancora non ti sente: Impostazioni › Generali › Tastiera › attiva «Dettatura».</li><li>Ricarica la pagina e riprova.</li></ol>
@@ -2806,21 +2812,27 @@ function speakRun(i,role){stopAudio();stopRec();const d=D[i],L=LV[d.lv],my=++SPK
    document.getElementById("lis").onclick=()=>{stopRec();sayOne(d,role,x.t)};
    document.getElementById("go").onclick=()=>{stopRec();stopAudio();scores.push(res?res.pct:0);addB(x,k,res?` · ${res.pct}%`:" · saltata");k++;turn.innerHTML="";next()};
    document.getElementById("mic").onclick=()=>listen(x)};
-  const listen=x=>{const mb=document.getElementById("mic"),mh=document.getElementById("mh");
+  const listen=(x,langTry)=>{const mb=document.getElementById("mic"),mh=document.getElementById("mh");
    if(!SRec){mh.innerHTML="Su questo browser il riconoscimento vocale non c'è: usa Chrome su Android oppure Safari su iPhone.";return}
-   if(SPK.rec){stopRec();mb.classList.remove("on");mh.textContent="Tocca il microfono e parla";return}
-   stopAudio();let r;try{r=new SRec()}catch(e){mh.textContent="Il microfono non si è avviato. Riprova.";return}
-   SPK.rec=r;r.lang="en-GB";r.interimResults=true;r.maxAlternatives=3;r.continuous=false;let alts=[],live="",err="";
-   let started=false;r.onstart=()=>{started=true;mb.classList.add("on");mh.textContent="Ti ascolto… parla adesso"};
-   r.onresult=e=>{let fin="",last=null;live="";for(let q=0;q<e.results.length;q++){const res=e.results[q];if(res.isFinal){fin+=res[0].transcript+" ";last=res}else live+=res[0].transcript}
+   if(SPK.rec&&!langTry){stopRec();mb.classList.remove("on");mh.textContent="Tocca il microfono e parla";return}
+   stopAudio();if(ss)ss.cancel();let r;try{r=new SRec()}catch(e){mh.textContent="Il microfono non si è avviato. Riprova. (codice: create)";return}
+   const lang=langTry||S.srLang||"en-GB";
+   SPK.rec=r;r.lang=lang;r.interimResults=true;r.maxAlternatives=3;r.continuous=false;let alts=[],live="",err="";
+   let started=false;const on=()=>{if(started)return;started=true;mb.classList.add("on");mh.textContent="Ti ascolto… parla adesso"};r.onstart=on;r.onaudiostart=on;
+   r.onresult=e=>{on();let fin="",last=null;live="";for(let q=0;q<e.results.length;q++){const res=e.results[q];if(res.isFinal){fin+=res[0].transcript+" ";last=res}else live+=res[0].transcript}
     mh.textContent="«"+(fin+live).trim()+"»";if(last){const pre=fin.slice(0,fin.length-last[0].transcript.length-1);alts=[...last].map(a=>(pre+a.transcript).trim())}};
    r.onerror=e=>{err=e.error||"x"};
    r.onend=()=>{if(SPK.rec===r)SPK.rec=null;if(my!==SPK.tok)return;mb.classList.remove("on");
     if(!alts.length&&live)alts=[live.trim()];
-    if(!alts.length){if(err==="not-allowed"||err==="service-not-allowed"){mh.innerHTML="<b>Il microfono non è permesso.</b>"+micHelp();return}mh.textContent=err==="network"?"Serve la connessione a internet per riconoscere la voce.":err==="audio-capture"?"Il telefono non trova il microfono.":"Non ho sentito nulla. Tocca il microfono e parla un po' più forte.";return}
+    if(!alts.length){
+     if(err==="language-not-supported"&&lang!=="en-US"){S.srLang="en-US";save();listen(x,"en-US");return}
+     const code=err?` <span style="font-size:13px;color:var(--mute)">(codice: ${esc(err)})</span>`:"";
+     if(err==="not-allowed"){mh.innerHTML="<b>Il microfono è bloccato per questo sito.</b>"+code+micHelp();return}
+     if(err==="service-not-allowed"){mh.innerHTML="<b>Il servizio di riconoscimento vocale del telefono non risponde.</b>"+code+srvHelp();return}
+     mh.innerHTML=(err==="network"?"Serve la connessione a internet per riconoscere la voce.":err==="audio-capture"?"Il telefono non riesce a usare il microfono: forse lo sta usando un'altra app (chiamata, registratore, assistente vocale). Chiudila e riprova.":err==="aborted"?"L'ascolto si è interrotto. Tocca di nuovo il microfono.":"Non ho sentito nulla. Tocca il microfono, aspetta «Ti ascolto…» e parla.")+code;return}
     let best=null,heard="";for(const a of alts){const m=matchSay(x.t,a);if(!best||m.pct>best.pct){best=m;heard=a}}tries++;draw(best,heard)};
-   mh.textContent="Avvio del microfono…";try{r.start()}catch(e){SPK.rec=null;mh.textContent="Il microfono non si è avviato. Riprova.";return}
-   setTimeout(()=>{if(!started&&SPK.rec===r&&my===SPK.tok){stopRec();mb.classList.remove("on");mh.innerHTML="<b>Il microfono non risponde.</b> Controlla che sia permesso:"+micHelp()}},3500)};
+   mh.textContent="Avvio del microfono…";try{r.start()}catch(e){SPK.rec=null;mh.innerHTML="Il microfono non si è avviato. Riprova. <span style=\"font-size:13px;color:var(--mute)\">(codice: start)</span>";return}
+   setTimeout(()=>{if(!started&&SPK.rec===r&&my===SPK.tok){stopRec();mb.classList.remove("on");mh.innerHTML="<b>Il microfono non risponde.</b> <span style=\"font-size:13px;color:var(--mute)\">(codice: nessuna risposta)</span>"+srvHelp()+micHelp()}},10000)};
   draw(null,"")};
  const fin=()=>{const n=scores.length,avg=n?Math.round(scores.reduce((a,b)=>a+b,0)/n):0,was=spPass(d);if(n&&avg>(S.spk[d.id]??-1)){S.spk[d.id]=avg;save()}
   const ok=avg>=SPASS,nx=i+1<D.length&&D[i+1].lv===d.lv?i+1:(i+1<D.length?i+1:-1),fresh=ok&&!was;
