@@ -214,6 +214,17 @@ button.pill{min-height:36px;color:var(--ink)}
 .lsel{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .lsel .t{flex:1;min-width:0}.lsel .t b{display:block;font-size:17px}.lsel .t span{font-size:14px;color:var(--mute)}
 .lsel .chip{min-height:44px}
+
+.learn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 6px}
+.lt{position:relative;text-align:left;border:1.5px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);padding:16px 14px 14px;min-height:168px;display:flex;flex-direction:column;gap:6px;border-top:6px solid var(--tc)}
+.lt .ic{width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--tc) 14%,transparent);color:var(--tc);display:grid;place-items:center}
+.lt .ic svg{width:22px;height:22px}
+.lt b{font:800 20px/1.15 Fraunces,Georgia,serif}.lt span{font-size:14px;line-height:1.35;color:var(--mute)}
+.lt em{font-style:normal;font:700 13px "Atkinson Hyperlegible",sans-serif;color:var(--tc);margin-top:auto}
+.learnh{font-size:clamp(28px,8vw,34px);margin:26px 0 0}
+.mhelp{background:var(--panel);border-radius:14px;padding:12px 16px;margin:10px 0;font-size:16px;text-align:left}
+.mhelp b{display:block;margin-top:8px}.mhelp ol{margin:4px 0;padding-left:20px}.mhelp li{margin:3px 0}
+.lsel.lock{opacity:.5}
 @media print{.top,.dock,.noprint{display:none!important}.cert{border-color:#333}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -2250,7 +2261,7 @@ D.forEach(d=>{d.tr=TR[d.id]||null});LV.forEach((L,i)=>{L.city=CS[i].city;L.cityI
 
 const app=document.getElementById("app");
 const KEY="eotm-v1";
-let S={scores:{},sc2:{},last:null,free:false,rate:1,subs:true,vc:{f:"airy",m:"rounded"},vg:{},vdone:false,cards:{},ex:{},hfrep:true,rd:{},cs:{},ft:{},name:"",spk:{},spHide:false};
+let S={scores:{},sc2:{},last:null,free:false,rate:1,subs:true,vc:{f:"airy",m:"rounded"},vg:{},vdone:false,cards:{},ex:{},hfrep:true,rd:{},cs:{},ft:{},name:"",spk:{},spHide:false,spLast:""};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 delete S.swap;delete S.vb;if(!S.vc||!S.vc.f)S.vc={f:"airy",m:"rounded"};for(const k of ["vg","cards","ex","scores","sc2","rd","cs","ft","spk"])if(!S[k]||typeof S[k]!=="object")S[k]={};
 let remote=null;
@@ -2261,10 +2272,12 @@ const tried=d=>S.sc2[d.id]!=null||S.scores[d.id]!=null;
 const scoreTxt=d=>S.sc2[d.id]!=null?S.sc2[d.id]+"/6":S.scores[d.id]!=null?S.scores[d.id]+"/4":"";
 const open=i=>S.free||i===0||D[i-1].lv!==D[i].lv||passed(D[i-1])||tried(D[i]);
 const done=()=>D.filter(passed).length;
+const SPASS=70,spPass=d=>(S.spk[d.id]??-1)>=SPASS,spDone=()=>D.filter(spPass).length;
+const spOpen=i=>S.free||i===0||D[i-1].lv!==D[i].lv||spPass(D[i-1])||S.spk[D[i].id]!=null;
 const lvDone=li=>D.filter(d=>d.lv===li&&passed(d)).length;
 const clueN=li=>Math.min(6,Math.floor(lvDone(li)/5));
 const bestQ=d=>S.sc2[d.id]!=null?S.sc2[d.id]:S.scores[d.id]!=null?Math.round(S.scores[d.id]*1.5):0;
-function pts(){let p=0;D.forEach(d=>{p+=10*bestQ(d)+5*(S.ex[d.id]||0)+(S.ft[d.id]?20:0)+(S.rd[d.id]===1?15:0)});for(const k in S.cs)p+=25*(S.cs[k]||0);return p}
+function pts(){let p=0;D.forEach(d=>{p+=10*bestQ(d)+5*(S.ex[d.id]||0)+(S.ft[d.id]?20:0)+(S.rd[d.id]===1?15:0)});for(const k in S.cs)p+=25*(S.cs[k]||0);for(const k in S.spk)if(S.spk[k]>=SPASS)p+=20;return p}
 const fmt=n=>n.toLocaleString("it-IT");
 
 function resumeIdx(){let li=S.last?D.findIndex(d=>d.id===S.last):-1;
@@ -2349,7 +2362,7 @@ function voiceCheck(box){if(!box)return;const cs=vCands();
   box.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const c=cs[+b.dataset.i];if(S.vg[c.k]===b.dataset.g)delete S.vg[c.k];else S.vg[c.k]=b.dataset.g;S.vdone=true;save();draw()})};
  draw()}
 function voicesView(){stopAudio();
- app.innerHTML=`<div style="--c:var(--l1)"><div class="top"><div class="in"><button class="back" id="bk">‹ Mappa</button><span class="tag">Voci</span></div></div>
+ app.innerHTML=`<div style="--c:var(--l1)"><div class="top"><div class="in"><button class="back" id="bk">‹ Inizio</button><span class="tag">Voci</span></div></div>
  <main class="wrap"><h1 class="ltitle">Voci uomo e donna</h1><p class="sit">Ogni telefono ha voci diverse. Ascoltale e indica quali sono femminili e quali maschili: l'app le userà per i personaggi giusti in tutti i dialoghi.</p>
  <div id="vbox" style="margin-top:14px"></div></main><div class="dock"><button class="cta" id="vok">Fatto</button></div></div>`;
  const box=document.getElementById("vbox");voiceCheck(box);if(!tts&&ss&&!voices.length)setTimeout(()=>voiceCheck(box),900);
@@ -2403,8 +2416,8 @@ const IV=[1,2,4,8,16];
 function deck(){const out=[];D.forEach(d=>{if(tried(d))d.v.forEach((v,k)=>out.push({key:d.id+"|"+k,d,v}))});return out}
 function dueList(){const t=today(),all=deck(),due=all.filter(c=>S.cards[c.key]&&S.cards[c.key].due<=t),fresh=all.filter(c=>!S.cards[c.key]).slice(0,10);return due.concat(fresh).slice(0,15)}
 function review(){stopAudio();let list=shuf(dueList()),k=0,known=0;const again=new Set();
- const top=`<div class="top"><div class="in"><button class="back" id="bk">‹ Mappa</button><span class="tag">Ripasso parole</span></div></div>`;
- const draw=(show)=>{if(k>=list.length){app.innerHTML=`<div style="--c:var(--l1)">${top}<main class="wrap res"><p class="big">${known}/${list.length||0}</p><h2 style="font-size:28px">${list.length?"Ripasso finito":"Niente da ripassare"}</h2><p>${list.length?"Le parole che conosci torneranno tra qualche giorno, quelle che non sapevi già domani.":"Fai almeno una lezione: le sue parole utili arriveranno qui. Le parole già ripassate tornano quando è il momento."}</p><button class="cta" id="hm">Torna alla mappa</button></main></div>`;
+ const top=`<div class="top"><div class="in"><button class="back" id="bk">‹ Inizio</button><span class="tag">Ripasso parole</span></div></div>`;
+ const draw=(show)=>{if(k>=list.length){app.innerHTML=`<div style="--c:var(--l1)">${top}<main class="wrap res"><p class="big">${known}/${list.length||0}</p><h2 style="font-size:28px">${list.length?"Ripasso finito":"Niente da ripassare"}</h2><p>${list.length?"Le parole che conosci torneranno tra qualche giorno, quelle che non sapevi già domani.":"Fai almeno una lezione: le sue parole utili arriveranno qui. Le parole già ripassate tornano quando è il momento."}</p><button class="cta" id="hm">Torna all'inizio</button></main></div>`;
    document.getElementById("bk").onclick=home;document.getElementById("hm").onclick=home;return}
   const c=list[k],[en,it]=c.v,re=new RegExp("\\b"+en.replace(/\(.*?\)/g,"").split("/")[0].replace(/^to\s+/i,"").replace(/[?!.…]/g,"").trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i"),ex=c.d.lines.find(x=>re.test(x.t));
   app.innerHTML=`<div style="--c:${LV[c.d.lv].c}">${top}<main class="wrap"><p class="qn">Parola ${k+1} di ${list.length} · dalla lezione «${esc(c.d.t)}»</p>
@@ -2455,7 +2468,7 @@ function exercises(i){stopAudio();const d=D[i],L=LV[d.lv],items=makeEx(d);let k=
   app.innerHTML=`<div style="--c:${L.c}">${top}<main class="wrap res"><p class="big">${right}/${items.length}</p><h2 style="font-size:28px">${right===items.length?"Perfetto!":"Esercizi finiti"}</h2>
   <p>Gli esercizi cambiano ogni volta: puoi rifarli quando vuoi.</p>
   ${nx>=0?`<button class="cta" id="nx" style="background:var(--c);color:#fff">Prossima lezione: ${esc(D[nx].t)}</button>`:""}
-  <button class="cta ghost" id="ag">Rifai gli esercizi</button><button class="cta ghost" id="rv">Ripasso parole</button><button class="cta ghost" id="hm">Torna alla mappa</button></main></div>`;
+  <button class="cta ghost" id="ag">Rifai gli esercizi</button><button class="cta ghost" id="rv">Ripasso parole</button><button class="cta ghost" id="hm">Torna all'inizio</button></main></div>`;
   document.getElementById("bk").onclick=()=>lesson(i);document.getElementById("ag").onclick=()=>exercises(i);document.getElementById("rv").onclick=review;document.getElementById("hm").onclick=home;
   const n=document.getElementById("nx");if(n)n.onclick=()=>lesson(nx);window.scrollTo(0,0)};
  if(!items.length){fin();return}
@@ -2516,6 +2529,7 @@ function exercises(i){stopAudio();const d=D[i],L=LV[d.lv],items=makeEx(d);let k=
 const p0=e=>e.replace(/\s*\/\s*/g," or ").replace(/\(.*?\)/g,"");
 
 function home(){stopAudio();SPK.tok++;stopRec();if(!T.on){const o=document.getElementById("tour");if(o&&!o.querySelector("#tgo"))o.remove()}const n=done(),next=resumeIdx();
+ const nDue=dueList().length,hasDeck=deck().length>0;
  app.innerHTML=`<header class="hero"><div class="in"><div style="display:flex;align-items:center;gap:8px"><p class="kick" style="color:var(--mute);opacity:1;margin:0">Corso di inglese · Rivista di viaggio</p><button class="hb" id="helpb" aria-label="Come funziona" style="margin-left:auto">?</button></div><h1>English on the Move</h1>
  <p>Dialoghi brevi da ascoltare quando vuoi: in treno, in macchina, a passeggio o a casa. Con i sottotitoli, per imparare a capire l'inglese in modo naturale. Sei città, dall'A1 al C1. Gratis.</p>
  <div class="pstrip"><div><b>${fmt(pts())}</b><span>punti</span></div><div><b>${n}<small style="font-size:14px;opacity:.7">/${D.length}</small></b><span>timbri sul passaporto</span></div></div>
@@ -2524,30 +2538,47 @@ function home(){stopAudio();SPK.tok++;stopRec();if(!T.on){const o=document.getEl
  <div class="bands" aria-hidden="true">${LV.map(L=>`<i style="background:${L.c}"></i>`).join("")}</div></div></header>
  <main class="wrap"><div class="note warn" id="aw" hidden><b>L'audio non parte su questo schermo</b>Apri il link del corso con Chrome sul telefono. Se ancora non senti nulla: Impostazioni › Sistema › Lingue › Sintesi vocale, e scarica la voce inglese.</div>
  ${!S.vdone&&(ss||tts)?`<div class="note warn"><b>Prima di iniziare: controlla le voci</b>Ogni telefono ha voci diverse. In 30 secondi ascolti le voci e indichi quali sono di donna e quali di uomo: così ogni personaggio avrà la voce giusta.<button class="cta" id="gov">Controlla le voci</button></div>`:""}
- <section class="train"><h2>Allenamento</h2><div class="tiles"><button class="tile2" id="gorev"><b>Ripasso parole</b><span>${(()=>{const n=dueList().length;return deck().length?(n?n+" da ripassare oggi":"Tutto ripassato per oggi"):"Si sblocca dopo la prima lezione"})()}</span></button><button class="tile2" id="gohf"><b>Mani libere</b><span>I dialoghi scorrono da soli, con pause per ripetere</span></button><button class="tile2 wide" id="gosp"><b>Parla tu</b><span>Interpreta un personaggio dei dialoghi: tu parli, il telefono ti ascolta e segna le parole da migliorare. Da usare quando puoi parlare ad alta voce.</span></button></div></section>
- <details class="note" style="padding:4px 16px"><summary>Come funziona il viaggio</summary><p style="margin:0 0 12px">Ogni livello è una città: Dublino, Londra, Edimburgo, New York, Sydney, Toronto. Ascolti il dialogo con i sottotitoli; se una frase non è chiara, toccala o metti in pausa e compare l'italiano. Poi rispondi a 6 domande: con almeno 5 giuste ricevi il timbro sul passaporto e si apre la lezione successiva. Dopo ogni lezione superata c'è un indovinello facoltativo. Ogni 5 timbri si sblocca un indizio del caso della città, da risolvere alla fine del livello. Con 30 timbri ricevi l'attestato della città.</p><p style="margin:0 0 12px"><b>Nessuna fretta.</b> Non ci sono scadenze né giorni di fila da rispettare: riprendi quando vuoi, dal punto in cui eri rimasto.</p></details>
+ <h2 class="learnh">Impara ora!</h2><p class="sub" style="margin:4px 0 0">Scegli come vuoi allenarti oggi.</p>
+ <div class="learn">
+ <button class="lt" id="gotrip" style="--tc:${LV[1].c}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6 6 0 0 1 12 0c0 3.5-3 4.5-3 7.5a3 3 0 0 1-5.5 1.7"/><path d="M9 9a3 3 0 0 1 6 0c0 1.5-1.5 2-1.5 3.5"/></svg></span><b>Ascolta e capisci</b><span>Il viaggio nelle 6 città: dialoghi con sottotitoli, traduzione e domande.</span><em>${n}/${D.length} timbri</em></button>
+ <button class="lt" id="gosp" style="--tc:${LV[4].c}"><span class="ic">${MIC}</span><b>Parla tu</b><span>Fai uno dei personaggi: tu parli, il telefono ti ascolta e ti corregge.</span><em>${spDone()}/${D.length} dialoghi superati</em></button>
+ <button class="lt" id="gorev" style="--tc:${LV[5].c}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v10"/></svg></span><b>Ripasso parole</b><span>Le parole delle lezioni tornano nei giorni giusti per non dimenticarle.</span><em>${hasDeck?(nDue?nDue+" da ripassare oggi":"Tutto ripassato oggi"):"Dopo la prima lezione"}</em></button>
+ <button class="lt" id="gohf" style="--tc:${LV[3].c}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg></span><b>Mani libere</b><span>I dialoghi scorrono da soli, con pause per ripetere. Ideale in macchina.</span><em>Solo ascolto</em></button>
+ </div>
+ <details class="note" style="padding:4px 16px;margin-top:20px"><summary>Come funziona</summary><p style="margin:0 0 12px"><b>Ascolta e capisci</b> è il corso principale: ogni livello è una città (Dublino, Londra, Edimburgo, New York, Sydney, Toronto). Ascolti il dialogo con i sottotitoli; se una frase non è chiara, toccala o metti in pausa e compare l'italiano. Poi rispondi a 6 domande: con almeno 5 giuste ricevi il timbro e si apre la lezione successiva. Dopo ogni lezione c'è un indovinello facoltativo, e ogni 5 timbri si sblocca un indizio del caso della città.</p><p style="margin:0 0 12px"><b>Parla tu</b> è un percorso a parte, con gli stessi dialoghi: si può seguire insieme all'ascolto oppure da solo. <b>Ripasso parole</b> e <b>Mani libere</b> si usano quando vuoi.</p><p style="margin:0 0 12px"><b>Nessuna fretta.</b> Non ci sono scadenze né giorni di fila da rispettare: riprendi quando vuoi, dal punto in cui eri rimasto. Per tutti i dettagli tocca il «?» in alto.</p></details>
  <div class="note"><b>Come i bambini</b>Si impara a capire una lingua ascoltandola tanto, prima ancora di studiarne le regole. Qui ascolti, leggi e capisci, poco alla volta. Se sei in macchina e guidi, ascolta soltanto: non guardare lo schermo.</div>
+ <p class="foot">Gratuito, senza pubblicità e senza registrazione. Le voci sono quelle di sintesi vocale del telefono: la pronuncia dipende dal dispositivo. I livelli sono indicativi e gli attestati non sono certificazioni ufficiali.${/claude/i.test(location.hostname)?"":' <a href="privacy.html" style="color:inherit">Privacy</a>'}<br>
+ <button class="link" id="vlink">Voci uomo e donna</button> · <button class="link" id="xfer">Trasferisci i progressi</button> · <button class="link" id="free">${S.free?"Blocca di nuovo le lezioni in sequenza":"Sblocca tutte le lezioni"}</button></p></main>`;
+ app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const i=+b.dataset.go;if(open(i))lesson(i)});
+ document.getElementById("gopp").onclick=passport;document.getElementById("helpb").onclick=()=>helpView(home);
+ document.getElementById("gotrip").onclick=()=>journey();document.getElementById("gosp").onclick=()=>speakHome();
+ document.getElementById("gorev").onclick=review;document.getElementById("gohf").onclick=handsFree;
+ document.getElementById("free").onclick=()=>{S.free=!S.free;save();home()};
+ document.getElementById("vlink").onclick=voicesView;document.getElementById("xfer").onclick=xferView;const gv=document.getElementById("gov");if(gv)gv.onclick=voicesView;
+ warnAudio();window.scrollTo(0,0)}
+
+function journey(){stopAudio();const next=resumeIdx(),n=done();
+ app.innerHTML=`<div id="tripv"><div class="top"><div class="in"><button class="back" id="bk">‹ Inizio</button><span class="tag" style="background:${LV[1].c}">Ascolta e capisci</span></div></div>
+ <main class="wrap"><p class="kick" style="margin-top:20px;color:${LV[1].c}">Il viaggio</p><h1 class="ltitle" style="margin-top:0">Ascolta e capisci</h1>
+ <p class="sit">Sei città, 30 lezioni ciascuna. Ascolti il dialogo, poi rispondi a 6 domande: con almeno 5 giuste ricevi il timbro e si apre la lezione successiva. Hai ${n} timbri su ${D.length}.</p>
+ ${next>=0?`<button class="cta" data-go="${next}" style="background:${LV[D[next].lv].c};color:#fff">${tried(D[next])||n?"Continua":"Inizia"}: ${LV[D[next].lv].cityIt} · Lezione ${D[next].n}</button>`:""}
  ${LV.map((L,li)=>{const k=lvDone(li),c=clueN(li);return`<section class="lvl ${li===(next>=0?D[next].lv:0)?"cur":""}" style="--c:${L.c}"><div class="cityh"><span class="city">${L.cityIt}</span><span class="tag" style="font:700 13px 'Atkinson Hyperlegible',sans-serif;padding:3px 9px;border-radius:20px;color:#fff;background:var(--c)">${L.tag}</span></div><p class="sub">${esc(L.d)}</p>
  <div class="meta"><span class="pill">${k}/30 timbri</span><button class="pill" data-case="${li}">Il caso: ${c}/6 indizi${S.cs[li]!=null&&S.cs[li]>=3?" · risolto":""}</button>${k===30?`<button class="pill" data-cert="${li}">Attestato</button>`:""}</div><ul class="stations">
  ${D.map((d,i)=>[d,i]).filter(([d])=>d.lv===li).map(([d,i])=>{const o=open(i),st=scoreTxt(d),ok=passed(d);
  return`<li class="st ${ok?"done":""} ${o?"":"lock"} ${i===next?"here":""}" id="st-${i}"><button data-go="${i}" ${o?"":'aria-disabled="true"'}><span class="dot">${d.n}</span><span><span class="tt">${esc(d.t)}</span><span class="gg">${esc(d.g)}</span></span><span class="sc">${i===next?"Sei qui":st||(o?"":"chiusa")}</span></button></li>`}).join("")}</ul></section>`}).join("")}
- <p class="foot">Gratuito, senza pubblicità e senza registrazione. Le voci sono quelle di sintesi vocale del telefono: la pronuncia dipende dal dispositivo. I livelli sono indicativi e gli attestati non sono certificazioni ufficiali.${/claude/i.test(location.hostname)?"":' <a href="privacy.html" style="color:inherit">Privacy</a>'}<br>
- <button class="link" id="vlink">Voci uomo e donna</button> · <button class="link" id="xfer">Trasferisci i progressi</button> · <button class="link" id="free">${S.free?"Blocca di nuovo le lezioni in sequenza":"Sblocca tutte le lezioni"}</button></p></main>`;
+ </main></div>`;
+ document.getElementById("bk").onclick=home;
  app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const i=+b.dataset.go;if(open(i))lesson(i)});
- app.querySelectorAll("[data-case]").forEach(b=>b.onclick=()=>caseView(+b.dataset.case,home));
- app.querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>certView(+b.dataset.cert,home));
- document.getElementById("gopp").onclick=passport;document.getElementById("helpb").onclick=()=>helpView(home);
- document.getElementById("free").onclick=()=>{S.free=!S.free;save();home()};
- document.getElementById("vlink").onclick=voicesView;document.getElementById("xfer").onclick=xferView;const gv=document.getElementById("gov");if(gv)gv.onclick=voicesView;
- document.getElementById("gorev").onclick=review;document.getElementById("gohf").onclick=handsFree;document.getElementById("gosp").onclick=()=>speakHome();
- warnAudio();window.scrollTo(0,0)}
+ app.querySelectorAll("[data-case]").forEach(b=>b.onclick=()=>caseView(+b.dataset.case,journey));
+ app.querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>certView(+b.dataset.cert,journey));
+ const h=document.querySelector(".st.here");if(h&&!T.on)setTimeout(()=>h.scrollIntoView({block:"center"}),60);else window.scrollTo(0,0)}
 
 function passport(){stopAudio();
- app.innerHTML=`<div style="--c:#1c2230"><div class="top"><div class="in"><button class="back" id="bk">‹ Mappa</button><span class="tag" style="background:#1c2230">Passaporto</span></div></div>
+ app.innerHTML=`<div style="--c:#1c2230"><div class="top"><div class="in"><button class="back" id="bk">‹ Inizio</button><span class="tag" style="background:#1c2230">Passaporto</span></div></div>
  <main class="wrap"><p class="kick" style="margin-top:20px">English on the Move</p><h1 class="ltitle" style="margin-top:0">Il tuo passaporto</h1>
  <div class="pstrip" style="color:var(--ink)"><div style="background:var(--panel)"><b>${fmt(pts())}</b><span>punti</span></div><div style="background:var(--panel)"><b>${done()}/${D.length}</b><span>timbri</span></div></div>
  <details><summary>Come si fanno i punti</summary><p style="margin:0 0 6px">Contano sempre i tuoi risultati migliori, quindi rifare una lezione non toglie mai punti.</p><ul style="margin:0 0 14px;padding-left:20px">
- <li>10 punti per ogni risposta giusta alle domande (fino a 60 per lezione)</li><li>5 punti per ogni esercizio giusto (fino a 50 per lezione)</li><li>20 punti se superi una lezione al primo tentativo</li><li>15 punti per ogni indovinello risolto</li><li>25 punti per ogni risposta giusta al test del caso (fino a 100 per città)</li></ul>
+ <li>10 punti per ogni risposta giusta alle domande (fino a 60 per lezione)</li><li>5 punti per ogni esercizio giusto (fino a 50 per lezione)</li><li>20 punti se superi una lezione al primo tentativo</li><li>15 punti per ogni indovinello risolto</li><li>25 punti per ogni risposta giusta al test del caso (fino a 100 per città)</li><li>20 punti per ogni dialogo superato in «Parla tu» (almeno il 70% di parole capite)</li></ul>
  <p style="margin:0 0 14px">Non ci sono scadenze né serie di giorni: i punti non scadono mai.</p></details>
  ${LV.map((L,li)=>{const k=lvDone(li),c=clueN(li),cs=S.cs[li];return`<section class="pcard" style="--c:${L.c}"><div class="cityh"><span class="city">${L.cityIt}</span><span class="pill">${L.tag}</span></div>
  <div class="sgrid">${D.filter(d=>d.lv===li).map(d=>`<i class="${passed(d)?"on":""}">${d.n}</i>`).join("")}</div>
@@ -2590,13 +2621,13 @@ function caseTest(li,back){const L=LV[li],C=CS[li];let qi=0,right=0;
   ${ok?`<div class="clue"><span class="n">Soluzione</span><p>${esc(C.end[0])}</p><p class="it">${esc(C.end[1])}</p></div>`:`<p>Servono almeno 3 risposte giuste su 4. Rileggi gli indizi con calma e riprova: non c'è nessuna fretta.</p>`}
   <p>Punti totali: <b>${fmt(pts())}</b></p>
   ${ok&&lvDone(li)>=30?`<button class="cta" id="cert" style="background:var(--c);color:#fff">Vedi l'attestato di ${L.cityIt}</button>`:""}
-  <button class="cta ghost" id="ci">Torna agli indizi</button><button class="cta ghost" id="hm">Torna alla mappa</button></main></div>`;
+  <button class="cta ghost" id="ci">Torna agli indizi</button><button class="cta ghost" id="hm">Torna all'inizio</button></main></div>`;
   document.getElementById("bk").onclick=()=>caseView(li,back);document.getElementById("ci").onclick=()=>caseView(li,back);document.getElementById("hm").onclick=home;
   const ce=document.getElementById("cert");if(ce)ce.onclick=()=>certView(li,back);window.scrollTo(0,0)};
  draw()}
 
 function certView(li,back){stopAudio();const L=LV[li],list=D.filter(d=>d.lv===li);let p=0;
- list.forEach(d=>{p+=10*bestQ(d)+5*(S.ex[d.id]||0)+(S.ft[d.id]?20:0)+(S.rd[d.id]===1?15:0)});p+=25*(S.cs[li]||0);
+ list.forEach(d=>{p+=10*bestQ(d)+5*(S.ex[d.id]||0)+(S.ft[d.id]?20:0)+(S.rd[d.id]===1?15:0)+(spPass(d)?20:0)});p+=25*(S.cs[li]||0);
  const dt=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
  const draw=()=>{app.innerHTML=`<div style="--c:${L.c}"><div class="top"><div class="in"><button class="back" id="bk">‹ Indietro</button><span class="tag">Attestato</span></div></div>
  <main class="wrap"><div class="noprint" style="margin-top:16px"><label for="nm" style="font-weight:700;font-size:15px">Il tuo nome sull'attestato</label><div class="df"><input class="inp" id="nm" value="${esc(S.name||"")}" placeholder="Nome e cognome" autocomplete="name"></div></div>
@@ -2617,7 +2648,7 @@ function riddleWire(d){const r=RD[d.lv][d.n-1],box=document.getElementById("ropt
  box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(S.rd[d.id]!=null)return;const k=+b.dataset.k;S.rd[d.id]=k===0?1:0;save();show(k);const t=document.getElementById("ptot");if(t)t.textContent=fmt(pts())})}
 
 function lesson(i,keep){stopAudio();if(!keep)CH=false;const d=D[i],L=LV[d.lv];S.last=d.id;save();P.d=d;P.idx=-1;P.state="idle";
- app.innerHTML=`<div style="--c:${L.c}"><div class="top"><div class="in"><button class="back" id="bk">‹ Mappa</button><span class="tag">${L.tag} · Lezione ${d.n}</span></div></div>
+ app.innerHTML=`<div style="--c:${L.c}"><div class="top"><div class="in"><button class="back" id="bk">‹ Viaggio</button><span class="tag">${L.tag} · Lezione ${d.n}</span></div></div>
  <main class="wrap"><p class="kick" style="margin-top:20px">${L.cityIt} · Lezione ${d.n} di 30</p><h1 class="ltitle" style="margin-top:0">${esc(d.t)}</h1><p class="sit">${esc(d.it)}</p><span class="gram">${esc(d.g)}</span>
  <div class="note warn" id="aw" hidden><b>L'audio non parte su questo schermo</b>Apri il link del corso con Chrome sul telefono. Puoi comunque leggere il dialogo.</div>
  <section class="player"><div class="prow"><button class="play" id="pbtn"></button><div class="plab" id="plab"></div></div>
@@ -2632,7 +2663,7 @@ function lesson(i,keep){stopAudio();if(!keep)CH=false;const d=D[i],L=LV[d.lv];S.
  <details><summary>Parole utili</summary><div class="voc">${d.v.map(([e,t])=>`<b>${esc(e)}</b><span>${esc(t)}</span>`).join("")}</div></details></main>
  <div class="dock"><button class="cta" id="goq">Rispondi alle domande</button></div></div>`;
  setState("idle");
- document.getElementById("bk").onclick=home;
+ document.getElementById("bk").onclick=()=>journey();
  document.getElementById("pbtn").onclick=toggle;
  document.getElementById("goq").onclick=()=>quiz(i);
  app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{S.rate=+b.dataset.r;save();app.querySelectorAll("[data-r]").forEach(c=>c.setAttribute("aria-pressed",String(+c.dataset.r===S.rate)));if(tts){try{tts.setRate(S.rate)}catch(e){}}});
@@ -2667,7 +2698,7 @@ function quiz(i){stopAudio();P.state="idle";const d=D[i],L=LV[d.lv];let qi=0,rig
 
 function result(i,sc){stopAudio();P.state="idle";const d=D[i],L=LV[d.lv],first=!tried(d),was=passed(d);if(sc>(S.sc2[d.id]??-1))S.sc2[d.id]=sc;if(first&&sc>=PASS)S.ft[d.id]=1;save();
  const pass=sc>=PASS,fresh=!was&&passed(d),nx=i+1<D.length&&open(i+1)?i+1:-1,k=lvDone(d.lv),newClue=fresh&&k%5===0;
- app.innerHTML=`<div style="--c:${L.c}"><div class="top"><div class="in"><button class="back" id="bk">‹ Mappa</button><span class="tag">${L.tag} · Lezione ${d.n}</span></div></div>
+ app.innerHTML=`<div style="--c:${L.c}"><div class="top"><div class="in"><button class="back" id="bk">‹ Viaggio</button><span class="tag">${L.tag} · Lezione ${d.n}</span></div></div>
  <main class="wrap res">${passed(d)?`<div class="stamp ${fresh?"fx":""}" aria-label="Timbro ${esc(L.city)}, lezione ${d.n}"><small>${esc(L.city)}</small><b>${L.tag}</b><small>Lesson ${d.n}</small></div>`:""}
  <p class="big" style="${passed(d)?"margin-top:10px;font-size:56px":""}">${sc}/${d.q.length}</p><h2 style="font-size:28px">${pass?(sc===d.q.length?"Perfetto!":"Lezione superata!"):"Quasi: riprova"}</h2>
  <p>${pass?(fresh?"Nuovo timbro sul passaporto. ":"")+(nx>=0?"La lezione successiva è aperta.":"Hai finito l'ultima lezione del percorso."):"Riascolta il dialogo, magari a velocità lenta, e rifai le domande. Servono almeno 5 risposte giuste su 6."}</p>
@@ -2678,7 +2709,7 @@ function result(i,sc){stopAudio();P.state="idle";const d=D[i],L=LV[d.lv],first=!
  ${pass?`<section class="rid"><p class="kick">Indovinello · facoltativo · +15 punti</p><h3>${esc(RD[d.lv][d.n-1][0])}</h3><div id="ropts"></div><div id="rfb"></div></section>`:""}
  ${CH?`<div class="note"><b>Sfida senza testo completata</b>Ora riascolta con i sottotitoli e scopri cosa ti era sfuggito.<button class="cta ghost" id="chs">Riascolta con i sottotitoli</button></div>`:""}
  <button class="cta ghost" id="exg">Esercizi della lezione (10 esercizi)</button><button class="cta ghost" id="ag">Riascolta il dialogo</button><button class="cta ghost" id="rq">Rifai le domande</button></main></div>`;
- document.getElementById("bk").onclick=home;document.getElementById("ag").onclick=()=>lesson(i);document.getElementById("rq").onclick=()=>quiz(i);
+ document.getElementById("bk").onclick=()=>journey();document.getElementById("ag").onclick=()=>lesson(i);document.getElementById("rq").onclick=()=>quiz(i);
  document.getElementById("exg").onclick=()=>exercises(i);const cs=document.getElementById("chs");if(cs)cs.onclick=()=>{CH=false;S.subs=true;save();lesson(i)};CH=false;
  for(const id of ["gocase","gocase2"]){const g=document.getElementById(id);if(g)g.onclick=()=>caseView(d.lv,()=>result(i,sc))}
  if(pass)riddleWire(d);
@@ -2686,7 +2717,7 @@ function result(i,sc){stopAudio();P.state="idle";const d=D[i],L=LV[d.lv],first=!
 
 
 function xferView(){stopAudio();const code="EOTM1:"+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
- app.innerHTML=`<div style="--c:${LV[2].c}"><div class="top"><div class="in"><button class="back" id="bk">‹ Mappa</button><span class="tag">Progressi</span></div></div>
+ app.innerHTML=`<div style="--c:${LV[2].c}"><div class="top"><div class="in"><button class="back" id="bk">‹ Inizio</button><span class="tag">Progressi</span></div></div>
  <main class="wrap"><h1 class="ltitle">Trasferisci i progressi</h1>
  <p class="sit">I progressi sono salvati solo su questo telefono e in questo indirizzo. Per portarli su un altro telefono o su un altro indirizzo del corso: copia il codice qui sotto, apri il corso nel nuovo posto, vieni in questa pagina e incollalo.</p>
  <h2 style="font-size:20px">1. Copia il tuo codice</h2><p class="hint">${done()} lezioni superate · ${fmt(pts())} punti</p>
@@ -2723,25 +2754,34 @@ function matchSay(target,said){const W=wordsOf(target),T=W.flatMap((x,i)=>x.t.ma
  return{pct:n?Math.round(100*ok.filter(Boolean).length/n):0,html:W.map((x,i)=>`<span class="wd ${wOk[i]?"ok":"no"}">${esc(x.w)}</span>`).join(" ")}}
 const SPK={tok:0,rec:null};
 function stopRec(){if(SPK.rec){try{SPK.rec.abort()}catch(e){}SPK.rec=null}}
-function speakHome(){stopAudio();stopRec();SPK.tok++;const cur=resumeIdx(),curLv=cur>=0?D[cur].lv:0;
- const row=i=>{const d=D[i],b=S.spk[d.id];return`<div class="lsel"><div class="t"><b>Lezione ${d.n} – ${esc(d.t)}</b><span>${b!=null?"Migliore: "+b+"% di parole capite":esc(d.g)}</span></div>
-  <button class="chip" data-sp="${i}" data-r="0">${esc(d.sp[0])}</button><button class="chip" data-sp="${i}" data-r="1">${esc(d.sp[1])}</button></div>`};
- app.innerHTML=`<div style="--c:${LV[curLv].c}"><div class="top"><div class="in"><button class="back" id="bk">‹ Mappa</button><span class="tag">Parla tu</span></div></div>
- <main class="wrap"><p class="kick" style="margin-top:20px">Allenamento</p><h1 class="ltitle" style="margin-top:0">Parla tu</h1>
- <p class="sit">Scegli un dialogo e il personaggio che vuoi interpretare. L'app dice le battute dell'altro; quando tocca a te, premi il microfono e di' la tua frase ad alta voce. Il telefono ti ascolta e ti mostra in <b style="color:var(--ok)">verde</b> le parole capite e in <b style="color:var(--bad)">rosso</b> quelle da migliorare.</p>
- ${SRec?"":`<div class="note warn"><b>Su questo browser il microfono non è disponibile</b>Per usare «Parla tu» apri il corso con Chrome su un telefono Android.</div>`}
- <div class="note"><b>Prima di iniziare</b>Serve la connessione a internet e il permesso di usare il microfono: la prima volta il telefono te lo chiede. Usalo dove puoi parlare ad alta voce, non mentre guidi. Il telefono non giudica la pronuncia suono per suono: se una parola resta rossa, vuol dire che non l'ha capita. Riascoltala e riprova.</div>
+function micHelp(){return`<div class="mhelp"><b style="margin-top:0">Come attivare il microfono</b>
+ <b>Android (Chrome)</b><ol><li>Tocca l'icona a sinistra dell'indirizzo, in alto (il lucchetto o le due linee).</li><li>Tocca «Autorizzazioni» o «Impostazioni sito» › «Microfono» › «Consenti».</li><li>Se non lo trovi: Impostazioni del telefono › App › Chrome › Autorizzazioni › Microfono › «Consenti solo mentre l'app è in uso».</li><li>Ricarica la pagina e riprova.</li></ol>
+ <b>iPhone (Safari)</b><ol><li>Tocca «aA» (o l'icona a sinistra) nella barra dell'indirizzo › «Impostazioni sito web» › «Microfono» › «Consenti».</li><li>Oppure: Impostazioni dell'iPhone › Safari › Microfono › «Consenti».</li><li>Se ancora non ti sente: Impostazioni › Generali › Tastiera › attiva «Dettatura».</li><li>Ricarica la pagina e riprova.</li></ol>
+ <p style="margin:6px 0 0;font-size:14px;color:var(--mute)">Serve anche la connessione a internet. Se usi Chrome su iPhone: Impostazioni dell'iPhone › Chrome › Microfono.</p></div>`}
+
+function speakHome(){stopAudio();stopRec();SPK.tok++;
+ let cur=-1;{const li=S.spLast?D.findIndex(d=>d.id===S.spLast):-1;if(li>=0)cur=spPass(D[li])&&li+1<D.length&&spOpen(li+1)?li+1:li;else cur=D.findIndex((d,i)=>spOpen(i)&&!spPass(d))}
+ const curLv=cur>=0?D[cur].lv:0;
+ const row=i=>{const d=D[i],b=S.spk[d.id],o=spOpen(i);return`<div class="lsel ${o?"":"lock"}"><div class="t"><b>${spPass(d)?"✓ ":""}Lezione ${d.n} – ${esc(d.t)}</b><span>${!o?"Si apre quando superi il dialogo precedente":b!=null?"Migliore: "+b+"% di parole capite"+(spPass(d)?" · superato":""):esc(d.g)}</span></div>
+  ${o?`<button class="chip" data-sp="${i}" data-r="0">${esc(d.sp[0])}</button><button class="chip" data-sp="${i}" data-r="1">${esc(d.sp[1])}</button>`:""}</div>`};
+ app.innerHTML=`<div style="--c:${LV[4].c}"><div class="top"><div class="in"><button class="back" id="bk">‹ Inizio</button><span class="tag" style="background:${LV[4].c}">Parla tu</span></div></div>
+ <main class="wrap"><p class="kick" style="margin-top:20px">Impara ora!</p><h1 class="ltitle" style="margin-top:0">Parla tu</h1>
+ <p class="sit">Gli stessi dialoghi del viaggio, ma questa volta parli tu. Scegli il personaggio da interpretare: l'app dice le battute dell'altro; quando tocca a te premi il microfono e di' la tua frase. Il telefono ti mostra in <b style="color:var(--ok)">verde</b> le parole capite e in <b style="color:var(--bad)">rosso</b> quelle da migliorare.</p>
+ <div class="pstrip" style="color:var(--ink)"><div style="background:var(--panel)"><b>${spDone()}/${D.length}</b><span>dialoghi superati</span></div><div style="background:var(--panel)"><b>${SPASS}%</b><span>parole capite per superarne uno</span></div></div>
+ <p class="hint">È un percorso a parte: puoi seguirlo insieme all'ascolto oppure fare tutto il corso così. Ogni dialogo superato vale 20 punti e apre il successivo.</p>
+ ${SRec?"":`<div class="note warn"><b>Su questo browser il riconoscimento vocale non c'è</b>Usa Chrome su Android oppure Safari su iPhone.</div>`}
+ <details class="note" style="padding:4px 16px"><summary>Prima di iniziare: microfono e consigli</summary><p style="margin:0 0 8px">La prima volta il telefono chiede il permesso di usare il microfono: tocca «Consenti». Serve la connessione a internet. Usalo dove puoi parlare ad alta voce, non mentre guidi. Il telefono non giudica la pronuncia suono per suono: se una parola resta rossa, non l'ha capita. Riascoltala e riprova.</p>${micHelp()}</details>
  <div class="chips" style="margin:14px 0"><button class="chip" id="hid" aria-pressed="${S.spHide}">${S.spHide?"Frase nascosta: vedi solo l'italiano":"Frase in inglese visibile"}</button></div>
  <p class="hint">Più difficile: nascondi la frase inglese e prova a dirla partendo dall'italiano.</p>
- ${cur>=0?`<h2 style="font-size:20px;margin-top:22px">Da dove eri rimasto</h2>${row(cur)}`:""}
- ${LV.map((L,li)=>{const list=D.map((d,i)=>i).filter(i=>D[i].lv===li&&open(i));if(!list.length)return"";
-  return`<details ${li===curLv?"open":""} style="--c:${L.c};margin-top:14px"><summary style="font:800 20px Fraunces,Georgia,serif;color:${L.c}">${L.cityIt} · ${L.tag} <span style="font:400 14px 'Atkinson Hyperlegible',sans-serif;color:var(--mute)">${list.length} dialoghi</span></summary>${list.map(row).join("")}</details>`}).join("")}
- <p class="hint" style="margin-top:16px">Qui trovi i dialoghi delle lezioni già aperte.</p></main></div>`;
+ ${cur>=0?`<h2 style="font-size:20px;margin-top:22px">${S.spLast?"Da dove eri rimasto":"Inizia da qui"}</h2>${row(cur)}`:""}
+ ${LV.map((L,li)=>{const list=D.map((d,i)=>i).filter(i=>D[i].lv===li),k=list.filter(i=>spPass(D[i])).length;
+  return`<details ${li===curLv?"open":""} style="--c:${L.c};margin-top:14px"><summary style="font:800 20px Fraunces,Georgia,serif;color:${L.c}">${L.cityIt} · ${L.tag} <span style="font:400 14px 'Atkinson Hyperlegible',sans-serif;color:var(--mute)">${k}/30 superati</span></summary>${list.map(row).join("")}</details>`}).join("")}
+ </main></div>`;
  document.getElementById("bk").onclick=home;
  document.getElementById("hid").onclick=()=>{S.spHide=!S.spHide;save();speakHome()};
  app.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>speakRun(+b.dataset.sp,+b.dataset.r));window.scrollTo(0,0)}
 
-function speakRun(i,role){stopAudio();stopRec();const d=D[i],L=LV[d.lv],my=++SPK.tok,scores=[];let k=0;
+function speakRun(i,role){stopAudio();stopRec();const d=D[i],L=LV[d.lv],my=++SPK.tok,scores=[];let k=0;S.spLast=d.id;save();
  app.innerHTML=`<div style="--c:${L.c}"><div class="top"><div class="in"><button class="back" id="bk">‹ Dialoghi</button><span class="tag">Parla tu · ${L.tag}</span></div></div>
  <main class="wrap"><p class="kick" style="margin-top:20px">${L.cityIt} · Lezione ${d.n}</p><h1 class="ltitle" style="margin-top:0;font-size:28px">${esc(d.t)}</h1>
  <p class="hint">Tu sei <b>${esc(d.sp[role])}</b>. L'altra voce è ${esc(d.sp[1-role])}. Tocca una battuta per vedere l'italiano.</p>
@@ -2764,10 +2804,10 @@ function speakRun(i,role){stopAudio();stopRec();const d=D[i],L=LV[d.lv],my=++SPK
    <div class="two"><button class="cta ghost" id="lis" style="margin:0">Ascolta come si dice</button><button class="cta ${res?"":"ghost"}" id="go" style="margin:0;${res?"background:var(--c);color:#fff":""}">${res?"Avanti":"Salta"}</button></div></div>`;
    turn.scrollIntoView({block:"end",behavior:"smooth"});
    document.getElementById("lis").onclick=()=>{stopRec();sayOne(d,role,x.t)};
-   document.getElementById("go").onclick=()=>{stopRec();stopAudio();if(res)scores.push(res.pct);addB(x,k,res?` · ${res.pct}%`:" · saltata");k++;turn.innerHTML="";next()};
+   document.getElementById("go").onclick=()=>{stopRec();stopAudio();scores.push(res?res.pct:0);addB(x,k,res?` · ${res.pct}%`:" · saltata");k++;turn.innerHTML="";next()};
    document.getElementById("mic").onclick=()=>listen(x)};
   const listen=x=>{const mb=document.getElementById("mic"),mh=document.getElementById("mh");
-   if(!SRec){mh.textContent="Su questo browser il microfono non è disponibile: usa Chrome su Android.";return}
+   if(!SRec){mh.innerHTML="Su questo browser il riconoscimento vocale non c'è: usa Chrome su Android oppure Safari su iPhone.";return}
    if(SPK.rec){stopRec();mb.classList.remove("on");mh.textContent="Tocca il microfono e parla";return}
    stopAudio();let r;try{r=new SRec()}catch(e){mh.textContent="Il microfono non si è avviato. Riprova.";return}
    SPK.rec=r;r.lang="en-GB";r.interimResults=true;r.maxAlternatives=3;r.continuous=false;let alts=[],live="",err="";
@@ -2777,16 +2817,19 @@ function speakRun(i,role){stopAudio();stopRec();const d=D[i],L=LV[d.lv],my=++SPK
    r.onerror=e=>{err=e.error||"x"};
    r.onend=()=>{if(SPK.rec===r)SPK.rec=null;if(my!==SPK.tok)return;mb.classList.remove("on");
     if(!alts.length&&live)alts=[live.trim()];
-    if(!alts.length){mh.textContent=err==="not-allowed"||err==="service-not-allowed"?"Il microfono non è permesso. Tocca il lucchetto accanto all'indirizzo in Chrome › Autorizzazioni › Microfono › Consenti, poi riprova.":err==="network"?"Serve la connessione a internet per riconoscere la voce.":err==="audio-capture"?"Il telefono non trova il microfono.":"Non ho sentito nulla. Tocca il microfono e parla un po' più forte.";return}
+    if(!alts.length){if(err==="not-allowed"||err==="service-not-allowed"){mh.innerHTML="<b>Il microfono non è permesso.</b>"+micHelp();return}mh.textContent=err==="network"?"Serve la connessione a internet per riconoscere la voce.":err==="audio-capture"?"Il telefono non trova il microfono.":"Non ho sentito nulla. Tocca il microfono e parla un po' più forte.";return}
     let best=null,heard="";for(const a of alts){const m=matchSay(x.t,a);if(!best||m.pct>best.pct){best=m;heard=a}}tries++;draw(best,heard)};
    mh.textContent="Avvio del microfono…";try{r.start()}catch(e){SPK.rec=null;mh.textContent="Il microfono non si è avviato. Riprova.";return}
-   setTimeout(()=>{if(!started&&SPK.rec===r&&my===SPK.tok){stopRec();mb.classList.remove("on");mh.innerHTML="<b>Il microfono non risponde.</b> Se hai aperto il corso dal link di Claude, il microfono lì è bloccato: funzionerà quando il corso sarà su un sito suo."}},3500)};
+   setTimeout(()=>{if(!started&&SPK.rec===r&&my===SPK.tok){stopRec();mb.classList.remove("on");mh.innerHTML="<b>Il microfono non risponde.</b> Controlla che sia permesso:"+micHelp()}},3500)};
   draw(null,"")};
- const fin=()=>{const n=scores.length,avg=n?Math.round(scores.reduce((a,b)=>a+b,0)/n):0;if(n&&avg>(S.spk[d.id]??-1)){S.spk[d.id]=avg;save()}
-  turn.innerHTML=`<div class="myturn" style="text-align:center"><p class="kick">Fine del dialogo</p><p class="big" style="margin:4px 0">${n?avg+"%":"—"}</p>
-  <p>${n?(n===1?"Parole capite nella tua frase.":`Parole capite in media nelle tue ${n} frasi.`):"Non hai detto nessuna frase."} ${avg>=85?"Ottimo lavoro!":n?"Riprova quando vuoi: conta solo il risultato migliore.":""}</p>
-  <button class="cta" id="other" style="background:var(--c);color:#fff">Rifallo come ${esc(d.sp[1-role])}</button><button class="cta ghost" id="again">Rifallo come ${esc(d.sp[role])}</button><button class="cta ghost" id="list">Scegli un altro dialogo</button></div>`;
+ const fin=()=>{const n=scores.length,avg=n?Math.round(scores.reduce((a,b)=>a+b,0)/n):0,was=spPass(d);if(n&&avg>(S.spk[d.id]??-1)){S.spk[d.id]=avg;save()}
+  const ok=avg>=SPASS,nx=i+1<D.length&&D[i+1].lv===d.lv?i+1:(i+1<D.length?i+1:-1),fresh=ok&&!was;
+  turn.innerHTML=`<div class="myturn" style="text-align:center"><p class="kick">Fine del dialogo</p><p class="big" style="margin:4px 0">${avg}%</p>
+  <p><b>${ok?(fresh?"Dialogo superato! +20 punti":"Dialogo superato"):"Non ancora superato"}</b><br>${n===1?"Parole capite nella tua frase.":`Parole capite in media nelle tue ${n} frasi (le frasi saltate contano zero).`} ${ok?"":`Servono almeno il ${SPASS}%: riprova, conta solo il risultato migliore.`}</p>
+  ${ok&&nx>=0?`<button class="cta" id="nxd" style="background:var(--c);color:#fff">Prossimo dialogo: ${esc(D[nx].t)}</button>`:""}
+  <button class="cta ${ok&&nx>=0?"ghost":""}" id="other" ${ok&&nx>=0?"":'style="background:var(--c);color:#fff"'}>Rifallo come ${esc(d.sp[1-role])}</button><button class="cta ghost" id="again">Rifallo come ${esc(d.sp[role])}</button><button class="cta ghost" id="list">Torna all'elenco</button></div>`;
   turn.scrollIntoView({block:"end",behavior:"smooth"});
+  const nb=document.getElementById("nxd");if(nb)nb.onclick=()=>speakRun(nx,role);
   document.getElementById("other").onclick=()=>speakRun(i,1-role);document.getElementById("again").onclick=()=>speakRun(i,role);document.getElementById("list").onclick=speakHome};
  setTimeout(next,300)}
 
@@ -2797,17 +2840,19 @@ function helpView(back){stopAudio();endTour();const c="#1c2230";
  <main class="wrap"><p class="kick" style="margin-top:20px">Guida</p><h1 class="ltitle" style="margin-top:0">Come funziona</h1>
  <p class="sit">Tutto quello che serve sapere, in poche righe. Puoi anche rivedere il tour guidato con la voce.</p>
  <button class="cta" id="rt" style="background:var(--c);color:#fff">Rivedi il tour guidato</button>
- ${sec(1,"Il viaggio",`<p>Il corso è un viaggio in sei città, una per livello:</p><ul>${LV.map(L=>`<li><b style="color:${L.c}">${L.cityIt}</b> · ${L.tag}</li>`).join("")}</ul><p>Ogni città ha 30 lezioni, dalla più facile alla più difficile. La prima lezione di ogni città è sempre aperta: puoi partire dal livello che ti sembra giusto.</p>`)}
- ${sec(2,"Ascoltare il dialogo",`<p>Ogni lezione è un dialogo breve. Tocca il tasto rotondo per ascoltarlo e toccalo di nuovo per mettere in pausa. Puoi riascoltarlo quante volte vuoi.</p><ul><li><b>Lento, Normale, Veloce</b>: la velocità delle voci.</li><li><b>Nascondi sottotitoli</b>: per allenare l'orecchio.</li><li><b>Sfida senza testo</b>: ascolti senza sottotitoli e poi rispondi.</li></ul><p>In macchina, se guidi, ascolta soltanto: non guardare lo schermo.</p>`)}
- ${sec(3,"L'italiano quando serve",`<p>Se una frase non è chiara, <b>toccala</b>: sotto compare la traduzione. Anche quando <b>metti in pausa</b> compare l'italiano della frase in corso.</p><div class="mini"><span class="tx">I visited my grandparents on Saturday.</span><span class="itx">Sabato sono andata a trovare i miei nonni.</span></div><p>Il pulsante con l'altoparlante, a destra di ogni frase, la fa riascoltare da sola. «Italiano per tutte le frasi» mostra la traduzione di tutto il dialogo. Consiglio: prima prova a capire senza.</p>`)}
- ${sec(4,"Le domande",`<p>Dopo l'ascolto rispondi a <b>6 domande</b>. Con almeno <b>5 risposte giuste</b> la lezione è superata e si apre quella successiva. Dopo ogni risposta leggi una breve spiegazione in italiano. Durante le domande puoi riascoltare il dialogo, ma l'italiano resta nascosto. Puoi rifare le domande quando vuoi.</p>`)}
- ${sec(5,"Esercizi, ripasso, mani libere",`<ul><li><b>Esercizi della lezione</b>: 10 esercizi di 8 tipi diversi (riordinare, completare, abbinare, scrivere una parola…). Tutti senza parlare, quindi vanno bene anche in treno. Cambiano ogni volta.</li><li><b>Ripasso parole</b>: le parole delle lezioni tornano dopo 1, 2, 4, 8 e 16 giorni, per non dimenticarle.</li><li><b>Mani libere</b>: i dialoghi scorrono da soli, uno dopo l'altro, con una pausa per ripetere. Ideale in macchina.</li></ul>`)}
- ${sec(6,"Timbri, passaporto e attestato",`<div class="stamp" style="--c:${LV[0].c};width:96px;height:96px;margin:6px 0 10px"><small>Dublin</small><b style="font-size:22px">A1</b><small>Lesson 1</small></div><p>Ogni lezione superata ti dà un <b>timbro</b> sul passaporto. Nel <b>passaporto</b> vedi i timbri di ogni città, i punti, i casi e gli attestati. Con tutti i 30 timbri di una città ricevi l'<b>attestato</b> con il tuo nome, da salvare con uno screenshot o in PDF. È un attestato del corso, non una certificazione ufficiale.</p>`)}
- ${sec(7,"Indovinelli e caso giallo",`<p>Dopo ogni lezione superata c'è un <b>indovinello</b> in inglese, facoltativo, con la spiegazione in italiano. Hai un solo tentativo.</p><p>Ogni città ha un <b>caso giallo</b>. Ogni 5 lezioni superate si sblocca un indizio, fino a 6. Quando hai superato tutte le 30 lezioni, lo risolvi con un test di 4 domande: con almeno 3 giuste il caso è chiuso.</p>`)}
- ${sec(8,"I punti",`<table class="ptab"><tr><td>Risposta giusta alle domande</td><td>10</td></tr><tr><td>Esercizio giusto</td><td>5</td></tr><tr><td>Lezione superata al primo tentativo</td><td>+20</td></tr><tr><td>Indovinello risolto</td><td>15</td></tr><tr><td>Risposta giusta al test del caso</td><td>25</td></tr></table><p>Contano sempre i risultati migliori: rifare una lezione non toglie mai punti. Non ci sono scadenze né giorni di fila da rispettare.</p>`)}
- ${sec(9,"Voci uomo e donna",`<p>Le voci sono quelle di sintesi vocale del telefono. Da «Voci uomo e donna» (in fondo alla mappa o in ogni lezione) ascolti le voci disponibili e indichi quali sono di donna e quali di uomo: così ogni personaggio avrà la voce giusta.</p>`)}
- ${sec(10,"Parla tu",`<p>Una parte a sé, facoltativa, per allenarti a parlare. Scegli un dialogo e un personaggio: l'app dice le battute dell'altro e, quando tocca a te, premi il microfono e dici la tua frase. Il telefono ti ascolta e colora le parole: <b style="color:var(--ok)">verdi</b> quelle capite, <b style="color:var(--bad)">rosse</b> quelle da migliorare. Con «Ascolta come si dice» senti la pronuncia giusta e riprovi.</p><p>Serve internet e il permesso del microfono. Funziona con Chrome su Android. Puoi anche nascondere la frase inglese e partire solo dall'italiano. Usalo dove puoi parlare ad alta voce, non mentre guidi.</p>`)}
- ${sec(11,"I tuoi progressi",`<p>I progressi restano salvati sul telefono. Quando riapri il corso, riparti dall'ultima lezione che stavi facendo. In fondo alla mappa puoi anche sbloccare tutte le lezioni, se vuoi saltare avanti.</p>`)}
+ ${sec(1,"Impara ora!",`<p>Dalla pagina iniziale scegli come allenarti, con quattro pulsanti:</p><ul><li><b>Ascolta e capisci</b>: il viaggio nelle 6 città, il corso principale.</li><li><b>Parla tu</b>: gli stessi dialoghi, ma parli tu e il telefono ti corregge.</li><li><b>Ripasso parole</b>: le parole delle lezioni, nei giorni giusti.</li><li><b>Mani libere</b>: i dialoghi scorrono da soli.</li></ul><p>Il pulsante «Continua» in alto ti porta sempre alla lezione da cui riprendere.</p>`)}
+ ${sec(2,"Il viaggio",`<p>«Ascolta e capisci» è un viaggio in sei città, una per livello:</p><ul>${LV.map(L=>`<li><b style="color:${L.c}">${L.cityIt}</b> · ${L.tag}</li>`).join("")}</ul><p>Ogni città ha 30 lezioni, dalla più facile alla più difficile. La prima lezione di ogni città è sempre aperta: puoi partire dal livello che ti sembra giusto.</p>`)}
+ ${sec(3,"Ascoltare il dialogo",`<p>Ogni lezione è un dialogo breve. Tocca il tasto rotondo per ascoltarlo e toccalo di nuovo per mettere in pausa. Puoi riascoltarlo quante volte vuoi.</p><ul><li><b>Lento, Normale, Veloce</b>: la velocità delle voci.</li><li><b>Nascondi sottotitoli</b>: per allenare l'orecchio.</li><li><b>Sfida senza testo</b>: ascolti senza sottotitoli e poi rispondi.</li></ul><p>In macchina, se guidi, ascolta soltanto: non guardare lo schermo.</p>`)}
+ ${sec(4,"L'italiano quando serve",`<p>Se una frase non è chiara, <b>toccala</b>: sotto compare la traduzione. Anche quando <b>metti in pausa</b> compare l'italiano della frase in corso.</p><div class="mini"><span class="tx">I visited my grandparents on Saturday.</span><span class="itx">Sabato sono andata a trovare i miei nonni.</span></div><p>Il pulsante con l'altoparlante, a destra di ogni frase, la fa riascoltare da sola. «Italiano per tutte le frasi» mostra la traduzione di tutto il dialogo. Consiglio: prima prova a capire senza.</p>`)}
+ ${sec(5,"Le domande",`<p>Dopo l'ascolto rispondi a <b>6 domande</b>. Con almeno <b>5 risposte giuste</b> la lezione è superata e si apre quella successiva. Dopo ogni risposta leggi una breve spiegazione in italiano. Durante le domande puoi riascoltare il dialogo, ma l'italiano resta nascosto. Puoi rifare le domande quando vuoi.</p>`)}
+ ${sec(6,"Esercizi, ripasso, mani libere",`<ul><li><b>Esercizi della lezione</b>: 10 esercizi di 8 tipi diversi (riordinare, completare, abbinare, scrivere una parola…). Tutti senza parlare, quindi vanno bene anche in treno. Cambiano ogni volta.</li><li><b>Ripasso parole</b>: le parole delle lezioni tornano dopo 1, 2, 4, 8 e 16 giorni, per non dimenticarle.</li><li><b>Mani libere</b>: i dialoghi scorrono da soli, uno dopo l'altro, con una pausa per ripetere. Ideale in macchina.</li></ul>`)}
+ ${sec(7,"Timbri, passaporto e attestato",`<div class="stamp" style="--c:${LV[0].c};width:96px;height:96px;margin:6px 0 10px"><small>Dublin</small><b style="font-size:22px">A1</b><small>Lesson 1</small></div><p>Ogni lezione superata ti dà un <b>timbro</b> sul passaporto. Nel <b>passaporto</b> vedi i timbri di ogni città, i punti, i casi e gli attestati. Con tutti i 30 timbri di una città ricevi l'<b>attestato</b> con il tuo nome, da salvare con uno screenshot o in PDF. È un attestato del corso, non una certificazione ufficiale.</p>`)}
+ ${sec(8,"Indovinelli e caso giallo",`<p>Dopo ogni lezione superata c'è un <b>indovinello</b> in inglese, facoltativo, con la spiegazione in italiano. Hai un solo tentativo.</p><p>Ogni città ha un <b>caso giallo</b>. Ogni 5 lezioni superate si sblocca un indizio, fino a 6. Quando hai superato tutte le 30 lezioni, lo risolvi con un test di 4 domande: con almeno 3 giuste il caso è chiuso.</p>`)}
+ ${sec(9,"I punti",`<table class="ptab"><tr><td>Risposta giusta alle domande</td><td>10</td></tr><tr><td>Esercizio giusto</td><td>5</td></tr><tr><td>Lezione superata al primo tentativo</td><td>+20</td></tr><tr><td>Indovinello risolto</td><td>15</td></tr><tr><td>Risposta giusta al test del caso</td><td>25</td></tr><tr><td>Dialogo superato in «Parla tu»</td><td>20</td></tr></table><p>Contano sempre i risultati migliori: rifare una lezione non toglie mai punti. Non ci sono scadenze né giorni di fila da rispettare.</p>`)}
+ ${sec(10,"Voci uomo e donna",`<p>Le voci sono quelle di sintesi vocale del telefono. Da «Voci uomo e donna» (in fondo alla pagina iniziale o in ogni lezione) ascolti le voci disponibili e indichi quali sono di donna e quali di uomo: così ogni personaggio avrà la voce giusta.</p>`)}
+ ${sec(11,"Parla tu",`<p>Un percorso a parte, con gli stessi 180 dialoghi del viaggio: puoi seguirlo insieme all'ascolto oppure fare tutto il corso così. Scegli un dialogo e un personaggio: l'app dice le battute dell'altro e, quando tocca a te, premi il microfono e dici la tua frase. Il telefono colora le parole: <b style="color:var(--ok)">verdi</b> quelle capite, <b style="color:var(--bad)">rosse</b> quelle da migliorare. Con «Ascolta come si dice» senti la pronuncia giusta e riprovi.</p><p>Un dialogo è superato con almeno il 70% di parole capite (le frasi saltate contano zero): vale 20 punti e apre il successivo. Puoi anche nascondere la frase inglese e partire solo dall'italiano. Funziona con Chrome su Android e con Safari su iPhone, con internet. Usalo dove puoi parlare ad alta voce, non mentre guidi.</p>`)}
+ ${sec(12,"Il microfono non funziona?",micHelp())}
+ ${sec(13,"I tuoi progressi",`<p>I progressi restano salvati sul telefono. Quando riapri il corso, riparti dall'ultima lezione che stavi facendo. In fondo alla pagina iniziale trovi «Trasferisci i progressi», per portarli su un altro telefono, e «Sblocca tutte le lezioni», se vuoi saltare avanti.</p>`)}
  </main></div>`;
  document.getElementById("bk").onclick=back||home;document.getElementById("rt").onclick=()=>startTour();window.scrollTo(0,0)}
 
@@ -2815,14 +2860,15 @@ const T={i:0,on:false,voice:true,tok:0};
 const TOUR=[
  {v:"home",t:"Benvenuto in English on the Move! In un minuto ti mostro come funziona. Puoi saltare il tour quando vuoi."},
  {v:"home",q:'.hero .cta[data-go]',t:"Questo pulsante ti porta sempre alla lezione da cui riprendere. Ogni volta che riapri il corso, riparti da qui."},
- {v:"home",q:'.pstrip',t:"Qui vedi i tuoi punti e i timbri raccolti. Non ci sono scadenze: vai al tuo ritmo."},
- {v:"home",q:'.lvl.cur .cityh',t:"Il corso è un viaggio in sei città, dal livello A1 al C1. Ogni città ha trenta lezioni, dalla più facile alla più difficile."},
- {v:"home",q:'.lvl.cur [data-case]',t:"Ogni cinque lezioni superate si sblocca un indizio del caso giallo della città. Alla fine del livello lo risolvi con un piccolo test."},
+ {v:"home",q:'.learn',t:"Qui scegli come allenarti: ascoltare i dialoghi, parlare tu, ripassare le parole, oppure ascoltare a mani libere."},
+ {v:"trip",q:'.lvl.cur .cityh',t:"Ascolta e capisci è il corso principale: un viaggio in sei città, dal livello A1 al C1. Ogni città ha trenta lezioni, dalla più facile alla più difficile."},
+ {v:"trip",q:'.lvl.cur [data-case]',t:"Ogni cinque lezioni superate si sblocca un indizio del caso giallo della città. Alla fine del livello lo risolvi con un piccolo test."},
  {v:"lesson",q:'#pbtn',t:"Ecco una lezione. Tocca questo tasto per ascoltare il dialogo. Toccalo di nuovo per mettere in pausa."},
  {v:"lesson",q:'.tr li[data-i="0"]',t:"Se non capisci una frase, toccala: sotto compare la traduzione in italiano. Anche quando metti in pausa compare l'italiano della frase in corso.",fx:()=>{const l=document.querySelector('.tr li[data-i="0"]');if(l)l.classList.add("showit")}},
  {v:"lesson",q:'.tr li[data-i="0"] .say',t:"Con questo pulsante riascolti solo quella frase, tutte le volte che vuoi."},
  {v:"lesson",q:'.player .chips',t:"Qui scegli la velocità delle voci. Puoi anche nascondere i sottotitoli, per allenare l'orecchio."},
  {v:"lesson",q:'#goq',t:"Quando sei pronto, rispondi a sei domande. Con almeno cinque giuste ricevi il timbro sul passaporto e si apre la lezione successiva. Poi trovi un indovinello facoltativo e gli esercizi."},
+ {v:"home",q:'#gosp',t:"In Parla tu trovi gli stessi dialoghi, ma questa volta parli tu: il telefono ti ascolta e ti mostra le parole da migliorare. È un percorso a parte, con i suoi progressi."},
  {v:"home",q:'#gopp',t:"Qui apri il passaporto: timbri, punti, casi gialli e attestati di ogni città."},
  {v:"home",q:'#helpb',t:"Se hai un dubbio, tocca il punto interrogativo: trovi la guida completa e puoi rivedere questo tour. Buon viaggio!"}];
 function itVoices(){if(!ss)return[];const sc=v=>{const id=(v.name+" "+(v.voiceURI||"")).toLowerCase();let k=0;
@@ -2845,6 +2891,7 @@ function place(){const st=TOUR[T.i],el=document.getElementById("tour");if(!el||!
  if(r.top+r.height/2>innerHeight/2){b.style.bottom="";b.style.top="12px"}else{b.style.top="";b.style.bottom="12px"}}
 function showStep(){const st=TOUR[T.i];if(!st){endTour();home();return}
  if(st.v==="home"&&!document.querySelector(".hero"))home();
+ if(st.v==="trip"&&!document.getElementById("tripv"))journey();
  if(st.v==="lesson"&&!document.getElementById("pbtn")){const r=resumeIdx();lesson(r>=0?r:0)}
  if(st.fx)st.fx();
  let el=document.getElementById("tour");if(!el){el=document.createElement("div");el.id="tour";document.body.appendChild(el);window.addEventListener("resize",place);window.addEventListener("scroll",place,true)}
