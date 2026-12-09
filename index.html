@@ -2261,7 +2261,7 @@ D.forEach(d=>{d.tr=TR[d.id]||null});LV.forEach((L,i)=>{L.city=CS[i].city;L.cityI
 
 const app=document.getElementById("app");
 const KEY="eotm-v1";
-let S={scores:{},sc2:{},last:null,free:false,rate:1,subs:true,vc:{f:"airy",m:"rounded"},vg:{},vdone:false,cards:{},ex:{},hfrep:true,rd:{},cs:{},ft:{},name:"",spk:{},spHide:false,spLast:""};
+let S={scores:{},sc2:{},last:null,free:false,rate:1,subs:true,vc:{f:"airy",m:"rounded"},vg:{},vdone:false,cards:{},ex:{},hfrep:true,rd:{},cs:{},ft:{},name:"",spk:{},spHide:false,spLast:"",srEng:"auto"};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 delete S.swap;delete S.vb;if(!S.vc||!S.vc.f)S.vc={f:"airy",m:"rounded"};for(const k of ["vg","cards","ex","scores","sc2","rd","cs","ft","spk"])if(!S[k]||typeof S[k]!=="object")S[k]={};
 let remote=null;
@@ -2753,7 +2753,7 @@ function matchSay(target,said){const W=wordsOf(target),T=W.flatMap((x,i)=>x.t.ma
  const wOk=W.map((x,i)=>x.t.length===0||T.every((y,k)=>y.i!==i||ok[k]));
  return{pct:n?Math.round(100*ok.filter(Boolean).length/n):0,html:W.map((x,i)=>`<span class="wd ${wOk[i]?"ok":"no"}">${esc(x.w)}</span>`).join(" ")}}
 const SPK={tok:0,rec:null};
-function stopRec(){if(SPK.rec){try{SPK.rec.abort()}catch(e){}SPK.rec=null}}
+function stopRec(){if(SPK.rec){try{SPK.rec.abort()}catch(e){}SPK.rec=null}if(SPK.loc){try{SPK.loc.stop()}catch(e){}SPK.loc=null}}
 function srvHelp(){return`<div class="mhelp"><b style="margin-top:0">Se il microfono è già permesso</b><ol>
  <li>Apri il corso direttamente in Chrome (non dall'icona sulla schermata Home) e riprova.</li>
  <li>Android: il riconoscimento vocale di Chrome usa i servizi di Google. Controlla che l'app <b style="display:inline;margin:0">Google</b> sia attiva e aggiornata (Impostazioni › App › Google) e che nel Play Store siano aggiornati Chrome e Google.</li>
@@ -2764,6 +2764,29 @@ function micHelp(){return`<div class="mhelp"><b style="margin-top:0">Come attiva
  <b>Android (Chrome)</b><ol><li>Tocca l'icona a sinistra dell'indirizzo, in alto (il lucchetto o le due linee).</li><li>Tocca «Autorizzazioni» o «Impostazioni sito» › «Microfono» › «Consenti».</li><li>Se non lo trovi: Impostazioni del telefono › App › Chrome › Autorizzazioni › Microfono › «Consenti solo mentre l'app è in uso».</li><li>Ricarica la pagina e riprova.</li></ol>
  <b>iPhone (Safari)</b><ol><li>Tocca «aA» (o l'icona a sinistra) nella barra dell'indirizzo › «Impostazioni sito web» › «Microfono» › «Consenti».</li><li>Oppure: Impostazioni dell'iPhone › Safari › Microfono › «Consenti».</li><li>Se ancora non ti sente: Impostazioni › Generali › Tastiera › attiva «Dettatura».</li><li>Ricarica la pagina e riprova.</li></ol>
  <p style="margin:6px 0 0;font-size:14px;color:var(--mute)">Serve anche la connessione a internet. Se usi Chrome su iPhone: Impostazioni dell'iPhone › Chrome › Microfono.</p></div>`}
+
+/* ---------- riconoscimento vocale interno (riserva, senza Google) ---------- */
+const LASR={p:null,loading:null,prog:null,cfg:Object.assign({url:"https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js",model:"Xenova/whisper-tiny.en",dtype:"q8"},window.__lasrCfg||{})};
+const canLocal=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&(window.AudioContext||window.webkitAudioContext));
+async function loadLocal(){if(LASR.p)return LASR.p;
+ if(!LASR.loading)LASR.loading=(async()=>{const T=await import(LASR.cfg.url);const C=LASR.cfg;
+  if(C.local){T.env.allowRemoteModels=false;T.env.allowLocalModels=true;T.env.localModelPath=C.local}else{T.env.allowLocalModels=false}
+  if(C.wasm)T.env.backends.onnx.wasm.wasmPaths=C.wasm;
+  const files={};return T.pipeline("automatic-speech-recognition",C.model,{dtype:C.dtype,device:"wasm",progress_callback:x=>{if(x&&x.status==="progress"&&x.total){files[x.file]=[x.loaded,x.total];let l=0,t=0;for(const k in files){l+=files[k][0];t+=files[k][1]}if(LASR.prog)LASR.prog(Math.round(100*l/t))}}})})();
+ try{LASR.p=await LASR.loading;return LASR.p}catch(e){LASR.loading=null;throw e}}
+function recordLocal(onStart){return new Promise(async(res,rej)=>{let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}})}catch(e){rej(e);return}
+ const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();try{await ac.resume()}catch(e){}
+ const src=ac.createMediaStreamSource(stream),proc=ac.createScriptProcessor(4096,1,1),chunks=[];let speech=false,silent=0,total=0,floor=null,done=false,peak=0;
+ const stop=async()=>{if(done)return;done=true;try{proc.disconnect();src.disconnect()}catch(e){}stream.getTracks().forEach(t=>t.stop());
+  let n=0;for(const c of chunks)n+=c.length;const all=new Float32Array(n);let o=0;for(const c of chunks){all.set(c,o);o+=c.length}
+  let out=all;try{const sr=ac.sampleRate;if(sr!==16000&&n){const len=Math.max(1,Math.round(n*16000/sr)),oc=new OfflineAudioContext(1,len,16000),buf=oc.createBuffer(1,n,sr);buf.copyToChannel(all,0);const bs=oc.createBufferSource();bs.buffer=buf;bs.connect(oc.destination);bs.start();out=(await oc.startRendering()).getChannelData(0)}}catch(e){}
+  try{ac.close()}catch(e){}res({audio:out,speech})};
+ proc.onaudioprocess=e=>{if(done)return;const d=e.inputBuffer.getChannelData(0);chunks.push(new Float32Array(d));let q=0;for(let i=0;i<d.length;i++)q+=d[i]*d[i];const rms=Math.sqrt(q/d.length),ms=1000*d.length/ac.sampleRate;total+=ms;
+  if(floor===null&&total>250)floor=rms;const thr=Math.max(0.012,(floor||0.004)*3);if(rms>peak)peak=rms;
+  if(rms>thr){speech=true;silent=0}else if(speech)silent+=ms;
+  if((speech&&silent>1400)||total>12000||(!speech&&total>7000))stop()};
+ src.connect(proc);proc.connect(ac.destination);SPK.loc={stop};onStart&&onStart()})}
 
 function speakHome(){stopAudio();stopRec();SPK.tok++;
  let cur=-1;{const li=S.spLast?D.findIndex(d=>d.id===S.spLast):-1;if(li>=0)cur=spPass(D[li])&&li+1<D.length&&spOpen(li+1)?li+1:li;else cur=D.findIndex((d,i)=>spOpen(i)&&!spPass(d))}
@@ -2777,14 +2800,15 @@ function speakHome(){stopAudio();stopRec();SPK.tok++;
  <p class="hint">È un percorso a parte: puoi seguirlo insieme all'ascolto oppure fare tutto il corso così. Ogni dialogo superato vale 20 punti e apre il successivo.</p>
  ${SRec?"":`<div class="note warn"><b>Su questo browser il riconoscimento vocale non c'è</b>Usa Chrome su Android oppure Safari su iPhone.</div>`}
  <details class="note" style="padding:4px 16px"><summary>Prima di iniziare: microfono e consigli</summary><p style="margin:0 0 8px">La prima volta il telefono chiede il permesso di usare il microfono: tocca «Consenti». Serve la connessione a internet. Usalo dove puoi parlare ad alta voce, non mentre guidi. Il telefono non giudica la pronuncia suono per suono: se una parola resta rossa, non l'ha capita. Riascoltala e riprova.</p>${micHelp()}</details>
- <div class="chips" style="margin:14px 0"><button class="chip" id="hid" aria-pressed="${S.spHide}">${S.spHide?"Frase nascosta: vedi solo l'italiano":"Frase in inglese visibile"}</button></div>
- <p class="hint">Più difficile: nascondi la frase inglese e prova a dirla partendo dall'italiano.</p>
+ <div class="chips" style="margin:14px 0"><button class="chip" id="eng" aria-pressed="${S.srEng==="local"}">${S.srEng==="local"?"Riconoscimento: interno al telefono":"Riconoscimento: automatico"}</button><button class="chip" id="hid" aria-pressed="${S.spHide}">${S.spHide?"Frase nascosta: vedi solo l'italiano":"Frase in inglese visibile"}</button></div>
+ <p class="hint">«Automatico» usa il riconoscimento vocale di Google e, se sul telefono non è disponibile (succede spesso sui telefoni aziendali), passa da solo a quello interno. «Interno» funziona sul telefono, senza Google: la prima volta scarica circa 60 MB. Più difficile: nascondi la frase inglese e prova a dirla partendo dall'italiano.</p>
  ${cur>=0?`<h2 style="font-size:20px;margin-top:22px">${S.spLast?"Da dove eri rimasto":"Inizia da qui"}</h2>${row(cur)}`:""}
  ${LV.map((L,li)=>{const list=D.map((d,i)=>i).filter(i=>D[i].lv===li),k=list.filter(i=>spPass(D[i])).length;
   return`<details ${li===curLv?"open":""} style="--c:${L.c};margin-top:14px"><summary style="font:800 20px Fraunces,Georgia,serif;color:${L.c}">${L.cityIt} · ${L.tag} <span style="font:400 14px 'Atkinson Hyperlegible',sans-serif;color:var(--mute)">${k}/30 superati</span></summary>${list.map(row).join("")}</details>`}).join("")}
  </main></div>`;
  document.getElementById("bk").onclick=home;
  document.getElementById("hid").onclick=()=>{S.spHide=!S.spHide;save();speakHome()};
+ document.getElementById("eng").onclick=()=>{S.srEng=S.srEng==="local"?"auto":"local";save();speakHome()};
  app.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>speakRun(+b.dataset.sp,+b.dataset.r));window.scrollTo(0,0)}
 
 function speakRun(i,role){stopAudio();stopRec();const d=D[i],L=LV[d.lv],my=++SPK.tok,scores=[];let k=0;S.spLast=d.id;save();
@@ -2812,8 +2836,29 @@ function speakRun(i,role){stopAudio();stopRec();const d=D[i],L=LV[d.lv],my=++SPK
    document.getElementById("lis").onclick=()=>{stopRec();sayOne(d,role,x.t)};
    document.getElementById("go").onclick=()=>{stopRec();stopAudio();scores.push(res?res.pct:0);addB(x,k,res?` · ${res.pct}%`:" · saltata");k++;turn.innerHTML="";next()};
    document.getElementById("mic").onclick=()=>listen(x)};
+  const listenLocal=async x=>{const mb=document.getElementById("mic"),mh=document.getElementById("mh");
+   if(SPK.loc){SPK.loc.stop();return}
+   if(SPK.busy)return;SPK.busy=true;stopAudio();if(ss)ss.cancel();
+   try{
+    if(!LASR.p){mh.innerHTML="Preparo il riconoscimento vocale interno… <b>0%</b><br><span style='font-size:13px;color:var(--mute)'>Solo la prima volta: circa 60 MB, meglio con il Wi-Fi.</span>";
+     LASR.prog=p=>{const m=document.getElementById("mh");if(m&&my===SPK.tok)m.innerHTML="Preparo il riconoscimento vocale interno… <b>"+p+"%</b><br><span style='font-size:13px;color:var(--mute)'>Solo la prima volta: circa 60 MB, meglio con il Wi-Fi.</span>"};
+     try{await loadLocal()}catch(e){if(my===SPK.tok)mh.innerHTML="<b>Non riesco a scaricare il riconoscimento vocale interno.</b> Serve internet: se sei su una rete aziendale, potrebbe bloccarlo. Riprova con il Wi-Fi di casa o con i dati del telefono. <span style='font-size:13px;color:var(--mute)'>(codice: download)</span>";return}
+     if(my!==SPK.tok)return}
+    let rec;try{rec=await recordLocal(()=>{if(my!==SPK.tok){stopRec();return}const b=document.getElementById("mic");if(b)b.classList.add("on");const m=document.getElementById("mh");if(m)m.innerHTML="Ti ascolto… parla adesso<br><span style='font-size:13px;color:var(--mute)'>Quando hai finito resta in silenzio un attimo, oppure tocca di nuovo il microfono.</span>"})}
+    catch(e){SPK.loc=null;const n=e&&e.name||"";if(my!==SPK.tok)return;
+     if(n==="NotAllowedError"||n==="SecurityError"){mh.innerHTML="<b>Il microfono è bloccato per questo sito.</b> <span style='font-size:13px;color:var(--mute)'>(codice: "+esc(n)+")</span>"+micHelp();return}
+     mh.innerHTML=(n==="NotFoundError"?"Il telefono non trova il microfono.":n==="NotReadableError"?"Il microfono è usato da un'altra app (chiamata, registratore, assistente vocale). Chiudila e riprova.":"Il microfono non si è avviato. Riprova.")+" <span style='font-size:13px;color:var(--mute)'>(codice: "+esc(n||"mic")+")</span>";return}
+    SPK.loc=null;if(my!==SPK.tok)return;const b2=document.getElementById("mic");if(b2)b2.classList.remove("on");
+    if(!rec.speech){mh.textContent="Non ho sentito nulla. Tocca il microfono e parla un po' più forte.";return}
+    mh.textContent="Sto capendo cosa hai detto…";
+    let txt="";try{const out=await LASR.p(rec.audio);txt=((out&&out.text)||"").replace(/\[[^\]]*\]|\([^)]*\)/g," ").replace(/\s+/g," ").trim()}catch(e){if(my===SPK.tok)mh.innerHTML="Non sono riuscito a capire la registrazione. Riprova. <span style='font-size:13px;color:var(--mute)'>(codice: asr)</span>";return}
+    if(my!==SPK.tok)return;if(!txt){mh.textContent="Non ho sentito nulla. Tocca il microfono e parla un po' più forte.";return}
+    tries++;draw(matchSay(x.t,txt),txt)}
+   finally{SPK.busy=false}};
+  const switchLocal=(x,why)=>{S.srEng="local";save();const mh=document.getElementById("mh");if(mh)mh.textContent=why;setTimeout(()=>{if(my===SPK.tok)listenLocal(x)},900)};
   const listen=(x,langTry)=>{const mb=document.getElementById("mic"),mh=document.getElementById("mh");
-   if(!SRec){mh.innerHTML="Su questo browser il riconoscimento vocale non c'è: usa Chrome su Android oppure Safari su iPhone.";return}
+   if(S.srEng==="local"||(!SRec&&canLocal())){listenLocal(x);return}
+   if(!SRec){mh.innerHTML="Su questo telefono il riconoscimento vocale non c'è.";return}
    if(SPK.rec&&!langTry){stopRec();mb.classList.remove("on");mh.textContent="Tocca il microfono e parla";return}
    stopAudio();if(ss)ss.cancel();let r;try{r=new SRec()}catch(e){mh.textContent="Il microfono non si è avviato. Riprova. (codice: create)";return}
    const lang=langTry||S.srLang||"en-GB";
@@ -2828,11 +2873,11 @@ function speakRun(i,role){stopAudio();stopRec();const d=D[i],L=LV[d.lv],my=++SPK
      if(err==="language-not-supported"&&lang!=="en-US"){S.srLang="en-US";save();listen(x,"en-US");return}
      const code=err?` <span style="font-size:13px;color:var(--mute)">(codice: ${esc(err)})</span>`:"";
      if(err==="not-allowed"){mh.innerHTML="<b>Il microfono è bloccato per questo sito.</b>"+code+micHelp();return}
-     if(err==="service-not-allowed"){mh.innerHTML="<b>Il servizio di riconoscimento vocale del telefono non risponde.</b>"+code+srvHelp();return}
+     if(err==="service-not-allowed"||(err==="network"&&canLocal())){if(canLocal()){switchLocal(x,"Il servizio vocale di Google non è disponibile su questo telefono: passo al riconoscimento vocale interno.");return}mh.innerHTML="<b>Il servizio di riconoscimento vocale del telefono non risponde.</b>"+code+srvHelp();return}
      mh.innerHTML=(err==="network"?"Serve la connessione a internet per riconoscere la voce.":err==="audio-capture"?"Il telefono non riesce a usare il microfono: forse lo sta usando un'altra app (chiamata, registratore, assistente vocale). Chiudila e riprova.":err==="aborted"?"L'ascolto si è interrotto. Tocca di nuovo il microfono.":"Non ho sentito nulla. Tocca il microfono, aspetta «Ti ascolto…» e parla.")+code;return}
     let best=null,heard="";for(const a of alts){const m=matchSay(x.t,a);if(!best||m.pct>best.pct){best=m;heard=a}}tries++;draw(best,heard)};
    mh.textContent="Avvio del microfono…";try{r.start()}catch(e){SPK.rec=null;mh.innerHTML="Il microfono non si è avviato. Riprova. <span style=\"font-size:13px;color:var(--mute)\">(codice: start)</span>";return}
-   setTimeout(()=>{if(!started&&SPK.rec===r&&my===SPK.tok){stopRec();mb.classList.remove("on");mh.innerHTML="<b>Il microfono non risponde.</b> <span style=\"font-size:13px;color:var(--mute)\">(codice: nessuna risposta)</span>"+srvHelp()+micHelp()}},10000)};
+   setTimeout(()=>{if(!started&&SPK.rec===r&&my===SPK.tok){stopRec();mb.classList.remove("on");if(canLocal()){switchLocal(x,"Il servizio vocale di Google non risponde su questo telefono: passo al riconoscimento vocale interno.");return}mh.innerHTML="<b>Il microfono non risponde.</b> <span style=\"font-size:13px;color:var(--mute)\">(codice: nessuna risposta)</span>"+srvHelp()+micHelp()}},8000)};
   draw(null,"")};
  const fin=()=>{const n=scores.length,avg=n?Math.round(scores.reduce((a,b)=>a+b,0)/n):0,was=spPass(d);if(n&&avg>(S.spk[d.id]??-1)){S.spk[d.id]=avg;save()}
   const ok=avg>=SPASS,nx=i+1<D.length&&D[i+1].lv===d.lv?i+1:(i+1<D.length?i+1:-1),fresh=ok&&!was;
@@ -2862,7 +2907,7 @@ function helpView(back){stopAudio();endTour();const c="#1c2230";
  ${sec(8,"Indovinelli e caso giallo",`<p>Dopo ogni lezione superata c'è un <b>indovinello</b> in inglese, facoltativo, con la spiegazione in italiano. Hai un solo tentativo.</p><p>Ogni città ha un <b>caso giallo</b>. Ogni 5 lezioni superate si sblocca un indizio, fino a 6. Quando hai superato tutte le 30 lezioni, lo risolvi con un test di 4 domande: con almeno 3 giuste il caso è chiuso.</p>`)}
  ${sec(9,"I punti",`<table class="ptab"><tr><td>Risposta giusta alle domande</td><td>10</td></tr><tr><td>Esercizio giusto</td><td>5</td></tr><tr><td>Lezione superata al primo tentativo</td><td>+20</td></tr><tr><td>Indovinello risolto</td><td>15</td></tr><tr><td>Risposta giusta al test del caso</td><td>25</td></tr><tr><td>Dialogo superato in «Parla tu»</td><td>20</td></tr></table><p>Contano sempre i risultati migliori: rifare una lezione non toglie mai punti. Non ci sono scadenze né giorni di fila da rispettare.</p>`)}
  ${sec(10,"Voci uomo e donna",`<p>Le voci sono quelle di sintesi vocale del telefono. Da «Voci uomo e donna» (in fondo alla pagina iniziale o in ogni lezione) ascolti le voci disponibili e indichi quali sono di donna e quali di uomo: così ogni personaggio avrà la voce giusta.</p>`)}
- ${sec(11,"Parla tu",`<p>Un percorso a parte, con gli stessi 180 dialoghi del viaggio: puoi seguirlo insieme all'ascolto oppure fare tutto il corso così. Scegli un dialogo e un personaggio: l'app dice le battute dell'altro e, quando tocca a te, premi il microfono e dici la tua frase. Il telefono colora le parole: <b style="color:var(--ok)">verdi</b> quelle capite, <b style="color:var(--bad)">rosse</b> quelle da migliorare. Con «Ascolta come si dice» senti la pronuncia giusta e riprovi.</p><p>Un dialogo è superato con almeno il 70% di parole capite (le frasi saltate contano zero): vale 20 punti e apre il successivo. Puoi anche nascondere la frase inglese e partire solo dall'italiano. Funziona con Chrome su Android e con Safari su iPhone, con internet. Usalo dove puoi parlare ad alta voce, non mentre guidi.</p>`)}
+ ${sec(11,"Parla tu",`<p>Un percorso a parte, con gli stessi 180 dialoghi del viaggio: puoi seguirlo insieme all'ascolto oppure fare tutto il corso così. Scegli un dialogo e un personaggio: l'app dice le battute dell'altro e, quando tocca a te, premi il microfono e dici la tua frase. Il telefono colora le parole: <b style="color:var(--ok)">verdi</b> quelle capite, <b style="color:var(--bad)">rosse</b> quelle da migliorare. Con «Ascolta come si dice» senti la pronuncia giusta e riprovi.</p><p>Un dialogo è superato con almeno il 70% di parole capite (le frasi saltate contano zero): vale 20 punti e apre il successivo. Puoi anche nascondere la frase inglese e partire solo dall'italiano. Funziona con Chrome su Android e con Safari su iPhone. Se il riconoscimento vocale di Google non è disponibile, come capita spesso sui telefoni aziendali, il corso usa da solo un riconoscimento vocale interno al telefono: la prima volta lo scarica (circa 60 MB, meglio con il Wi-Fi), poi funziona anche senza internet. Usalo dove puoi parlare ad alta voce, non mentre guidi.</p>`)}
  ${sec(12,"Il microfono non funziona?",micHelp())}
  ${sec(13,"I tuoi progressi",`<p>I progressi restano salvati sul telefono. Quando riapri il corso, riparti dall'ultima lezione che stavi facendo. In fondo alla pagina iniziale trovi «Trasferisci i progressi», per portarli su un altro telefono, e «Sblocca tutte le lezioni», se vuoi saltare avanti.</p>`)}
  </main></div>`;
