@@ -3,6 +3,7 @@
   "short_name": "English Move",
   "description": "Dialoghi brevi in inglese da ascoltare con i sottotitoli, dall'A1 al C1. Gratuito, senza pubblicità.",
   "lang": "it",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -14,5 +15,8 @@
     {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
     {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "screenshots": [
+    {"src": "og-image.png", "sizes": "1200x630", "type": "image/png", "form_factor": "wide", "label": "English on the Move: 180 dialoghi dall'A1 al C1"}
   ]
 }

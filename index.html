@@ -15,6 +15,18 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#efe6d6">
 <meta name="description" content="Corso gratuito di inglese: dialoghi brevi da ascoltare con i sottotitoli e la traduzione, dall'A1 al C1.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="English on the Move">
+<meta property="og:title" content="English on the Move — Inglese per italiani">
+<meta property="og:description" content="180 dialoghi dall'A1 al C1 da ascoltare con sottotitoli e traduzione. Gratis, senza pubblicità, senza registrazione.">
+<meta property="og:image" content="og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="English on the Move — Inglese per italiani">
+<meta name="twitter:description" content="180 dialoghi dall'A1 al C1. Gratis, senza pubblicità, senza registrazione.">
+<meta name="twitter:image" content="og-image.png">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
@@ -2535,6 +2547,11 @@ function home(){stopAudio();SPK.tok++;stopRec();if(!T.on){const o=document.getEl
  <div class="pstrip"><div><b>${fmt(pts())}</b><span>punti</span></div><div><b>${n}<small style="font-size:14px;opacity:.7">/${D.length}</small></b><span>timbri sul passaporto</span></div></div>
  ${next>=0?`<button class="cta" data-go="${next}">${tried(D[next])||n?"Continua":"Inizia"}: ${LV[D[next].lv].cityIt} · Lezione ${D[next].n} – ${esc(D[next].t)}</button>`:`<p><b>Hai completato tutto il viaggio. Bravo!</b></p>`}
  <button class="cta ghost" id="gopp" style="background:transparent;color:var(--ink);border-color:light-dark(#cfc4b0,#444a55)">Apri il passaporto</button>
+ <div style="display:flex;gap:10px;margin-top:10px">
+  <button class="cta ghost" id="installapp" style="flex:1;background:transparent;color:var(--ink);border-color:light-dark(#cfc4b0,#444a55);margin-top:0">Installa l'app</button>
+  <button class="cta ghost" id="shareapp" style="flex:1;background:transparent;color:var(--ink);border-color:light-dark(#cfc4b0,#444a55);margin-top:0">Condividi</button>
+ </div>
+ <p id="installnote" hidden style="margin:10px 2px 0;font-size:15px"></p>
  <div class="bands" aria-hidden="true">${LV.map(L=>`<i style="background:${L.c}"></i>`).join("")}</div></div></header>
  <main class="wrap"><div class="note warn" id="aw" hidden><b>L'audio non parte su questo schermo</b>Apri il link del corso con Chrome sul telefono. Se ancora non senti nulla: Impostazioni › Sistema › Lingue › Sintesi vocale, e scarica la voce inglese.</div>
  ${!S.vdone&&(ss||tts)?`<div class="note warn"><b>Prima di iniziare: controlla le voci</b>Ogni telefono ha voci diverse. In 30 secondi ascolti le voci e indichi quali sono di donna e quali di uomo: così ogni personaggio avrà la voce giusta.<button class="cta" id="gov">Controlla le voci</button></div>`:""}
@@ -2550,7 +2567,7 @@ function home(){stopAudio();SPK.tok++;stopRec();if(!T.on){const o=document.getEl
  <p class="foot">Gratuito, senza pubblicità e senza registrazione. Le voci sono quelle di sintesi vocale del telefono: la pronuncia dipende dal dispositivo. I livelli sono indicativi e gli attestati non sono certificazioni ufficiali.${/claude/i.test(location.hostname)?"":' <a href="privacy.html" style="color:inherit">Privacy</a>'}<br>
  <button class="link" id="vlink">Voci uomo e donna</button> · <button class="link" id="xfer">Trasferisci i progressi</button> · <button class="link" id="free">${S.free?"Blocca di nuovo le lezioni in sequenza":"Sblocca tutte le lezioni"}</button></p></main>`;
  app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const i=+b.dataset.go;if(open(i))lesson(i)});
- document.getElementById("gopp").onclick=passport;document.getElementById("helpb").onclick=()=>helpView(home);
+ document.getElementById("gopp").onclick=passport;document.getElementById("installapp").onclick=()=>window.eotmInstall&&window.eotmInstall();document.getElementById("shareapp").onclick=()=>window.eotmShare&&window.eotmShare();document.getElementById("helpb").onclick=()=>helpView(home);
  document.getElementById("gotrip").onclick=()=>journey();document.getElementById("gosp").onclick=()=>speakHome();
  document.getElementById("gorev").onclick=review;document.getElementById("gohf").onclick=handsFree;
  document.getElementById("free").onclick=()=>{S.free=!S.free;save();home()};
@@ -2731,10 +2748,12 @@ function xferView(){stopAudio();const code="EOTM1:"+btoa(unescape(encodeURICompo
   try{await navigator.clipboard.writeText(code);ok=true}catch(e){try{ok=document.execCommand("copy")}catch(e2){}}
   m.textContent=ok?"Codice copiato. Ora incollalo nel nuovo posto.":"Non riesco a copiarlo da solo: tieni premuto sul codice, scegli Seleziona tutto e poi Copia."};
  document.getElementById("im").onclick=()=>{const m=document.getElementById("imm");let raw=document.getElementById("ix").value.trim();
-  try{if(!raw.startsWith("EOTM1:"))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(raw.slice(6).replace(/\s+/g,"")))));if(!o||typeof o!=="object"||!o.sc2)throw 0;
-   if(!confirm("Sostituire i progressi di questo telefono con quelli del codice?"))return;
-   for(const k in o)S[k]=o[k];save();m.textContent="Progressi caricati!";setTimeout(home,700)}
-  catch(e){m.textContent="Il codice non è valido. Controlla di averlo copiato tutto, dall'inizio (EOTM1:) alla fine."}};window.scrollTo(0,0)}
+  try{if(raw.length>300000||!raw.startsWith("EOTM1:"))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(raw.slice(6).replace(/\s+/g,"")))));if(!o||typeof o!=="object"||Array.isArray(o)||!o.sc2||typeof o.sc2!=="object")throw 0;
+    const bad=k=>k==="__proto__"||k==="constructor"||k==="prototype";
+    const dict=v=>{const out={};if(!v||typeof v!=="object"||Array.isArray(v))return out;for(const k of Object.keys(v).slice(0,1000)){if(bad(k)||!/^[A-Za-z0-9_-]{1,80}$/.test(k))continue;const x=v[k];if(typeof x==="number"&&Number.isFinite(x))out[k]=Math.max(-1000000,Math.min(1000000,x));else if(typeof x==="boolean")out[k]=x;else if(typeof x==="string")out[k]=x.slice(0,120);else if(x&&typeof x==="object"&&!Array.isArray(x)){const inner={};for(const kk of Object.keys(x).slice(0,100)){if(bad(kk)||!/^[A-Za-z0-9_-]{1,80}$/.test(kk))continue;const y=x[kk];if(typeof y==="number"&&Number.isFinite(y))inner[kk]=y;else if(typeof y==="boolean")inner[kk]=y;else if(typeof y==="string")inner[kk]=y.slice(0,120)}out[k]=inner}}return out};
+    const clean={scores:dict(o.scores),sc2:dict(o.sc2),last:typeof o.last==="string"?o.last.slice(0,80):null,free:o.free===true,rate:[0.8,1,1.15].includes(o.rate)?o.rate:1,subs:o.subs!==false,vc:{f:typeof o.vc?.f==="string"?o.vc.f.slice(0,40):"airy",m:typeof o.vc?.m==="string"?o.vc.m.slice(0,40):"rounded"},vg:dict(o.vg),vdone:o.vdone===true,cards:dict(o.cards),ex:dict(o.ex),hfrep:o.hfrep!==false,rd:dict(o.rd),cs:dict(o.cs),ft:dict(o.ft),name:typeof o.name==="string"?o.name.slice(0,80):"",spk:dict(o.spk),spHide:o.spHide===true,spLast:typeof o.spLast==="string"?o.spLast.slice(0,80):"",srEng:["auto","browser","local"].includes(o.srEng)?o.srEng:"auto",tour:o.tour?1:undefined};
+    if(!confirm("Sostituire i progressi di questo telefono con quelli del codice?"))return;S=clean;save();m.textContent="Progressi caricati!";setTimeout(home,700)}
+   catch(e){m.textContent="Il codice non è valido. Controlla di averlo copiato tutto, dall'inizio (EOTM1:) alla fine."}};window.scrollTo(0,0)}
 
 /* ---------- Parla tu (speaking practice) ---------- */
 const SRec=window.SpeechRecognition||window.webkitSpeechRecognition||null;
@@ -2766,7 +2785,7 @@ function micHelp(){return`<div class="mhelp"><b style="margin-top:0">Come attiva
  <p style="margin:6px 0 0;font-size:14px;color:var(--mute)">Serve anche la connessione a internet. Se usi Chrome su iPhone: Impostazioni dell'iPhone › Chrome › Microfono.</p></div>`}
 
 /* ---------- riconoscimento vocale interno (riserva, senza Google) ---------- */
-const LASR={p:null,loading:null,prog:null,cfg:Object.assign({url:"https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js",model:"Xenova/whisper-tiny.en",dtype:"q8"},window.__lasrCfg||{})};
+const LASR={p:null,loading:null,prog:null,cfg:Object.assign({url:"https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js",model:"Xenova/whisper-tiny.en",dtype:"q8"})};
 const canLocal=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&(window.AudioContext||window.webkitAudioContext));
 async function loadLocal(){if(LASR.p)return LASR.p;
  if(!LASR.loading)LASR.loading=(async()=>{const T=await import(LASR.cfg.url);const C=LASR.cfg;
@@ -2982,5 +3001,30 @@ Promise.all([use("db"),use("user")]).then(async([db,user])=>{if(!db||!user)retur
 }
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script>
+<script>
+(function(){
+ let deferred=null;
+ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e});
+ const note=t=>{const n=document.getElementById("installnote");if(n){n.hidden=false;n.textContent=t}};
+ const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+ window.eotmInstall=async()=>{
+  if(standalone()){note("L'app è già installata su questo dispositivo.");return}
+  if(deferred){deferred.prompt();const r=await deferred.userChoice;if(r&&r.outcome==="accepted")note("Installazione avviata: troverai l'icona sulla schermata Home.");deferred=null;return}
+  const ua=navigator.userAgent||"";
+  if(/iphone|ipad|ipod/i.test(ua))note("Su iPhone: tocca Condividi in Safari, poi «Aggiungi alla schermata Home».");
+  else if(/android/i.test(ua))note("Su Android: apri il menu del browser (tre puntini) e tocca «Installa app» o «Aggiungi a schermata Home».");
+  else note("Dal menu del browser scegli «Installa app» o «Aggiungi alla schermata Home».");
+ };
+ window.eotmShare=async()=>{
+  const url=new URL("scopri.html",location.href).href;
+  const data={title:"English on the Move — Inglese per italiani",text:"Sto imparando l'inglese con English on the Move: 180 dialoghi dall'A1 al C1, gratis e senza pubblicità. Provalo:",url};
+  try{
+   if(navigator.share){await navigator.share(data);return}
+   await navigator.clipboard.writeText(data.text+" "+url);
+   note("Link copiato: incollalo dove vuoi condividerlo.");
+  }catch(e){}
+ };
+})();
+</script>
 </body>
 </html>
