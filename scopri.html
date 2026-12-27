@@ -122,7 +122,7 @@ a{color:inherit}
   if(standalone())return ["È già installata","Stai già usando English on the Move come app su questo dispositivo. Trovi la sua icona sulla schermata Home o tra le applicazioni."];
   if(/iphone|ipad|ipod/i.test(ua))return ["Installa su iPhone","1. Apri questa pagina in Safari.\n2. Tocca il pulsante Condividi (quadrato con freccia in su).\n3. Scorri e tocca «Aggiungi alla schermata Home».\n4. Tocca «Aggiungi»."];
   if(/android/i.test(ua))return ["Installa su Android","1. Apri questa pagina in Chrome.\n2. Tocca i tre puntini in alto a destra.\n3. Tocca «Installa app» oppure «Aggiungi a schermata Home».\n4. Conferma con «Installa»."];
-  return ["Installa sul computer","In Chrome: guarda a destra nella barra dell'indirizzo e tocca l'icona di installazione, oppure apri il menu con i tre puntini e scegli «Salva e condividi» → «Installa pagina come app».\n\nSe non vedi queste voci, copia il link qui sotto e aprilo in Chrome."];
+  return ["Installa sul computer","In Chrome: guarda a destra nella barra dell'indirizzo e tocca l'icona di installazione, oppure apri il menu con i tre puntini e scegli «Salva e condividi» → «Installa pagina come app».\n\nSe non vedi queste voci, apri questa pagina in Chrome."];
  }
  function show(title,text){
   document.getElementById("eotm-install-dialog")?.remove();
@@ -135,23 +135,52 @@ a{color:inherit}
   const h=document.createElement("h2");h.textContent=title;h.style.cssText="margin:0 0 12px;font-size:26px;line-height:1.15";
   const p=document.createElement("p");p.textContent=text;p.style.cssText="white-space:pre-line;margin:0 0 18px";
   const row=document.createElement("div");row.style.cssText="display:flex;gap:10px;flex-wrap:wrap";
-  const copy=document.createElement("button");copy.textContent="Copia il link dell'app";
-  copy.style.cssText="flex:1;min-height:50px;border:0;border-radius:12px;background:#e0393e;color:#fff;font-weight:700;font-size:16px;padding:12px;cursor:pointer";
-  copy.onclick=async()=>{try{await navigator.clipboard.writeText(new URL("./",location.href).href);copy.textContent="Link copiato"}catch(e){copy.textContent=new URL("./",location.href).href}};
   const close=document.createElement("button");close.textContent="Chiudi";
   close.style.cssText="flex:1;min-height:50px;border:2px solid #ddd;border-radius:12px;background:#fff;color:#1d1d1f;font-weight:700;font-size:16px;padding:12px;cursor:pointer";
   close.onclick=()=>box.remove();
   box.onclick=e=>{if(e.target===box)box.remove()};
-  row.append(copy,close);card.append(h,p,row);box.append(card);document.body.append(box);close.focus();
+  row.append(close);card.append(h,p,row);box.append(card);document.body.append(box);close.focus();
  }
+ let installing=false,installed=false,installTimer=null;
+ const installButtons=()=>[...document.querySelectorAll("#install,#installapp")];
+ function setInstalling(){
+  installing=true;
+  installButtons().forEach(b=>{b.disabled=true;b.textContent="Installazione in corso…";b.setAttribute("aria-live","polite")});
+ }
+ function setInstalled(){
+  if(installed)return;installed=true;installing=false;
+  if(installTimer)clearTimeout(installTimer);
+  document.getElementById("eotm-install-dialog")?.remove();
+  installButtons().forEach(b=>{
+   const a=document.createElement("a");
+   a.href="./";a.textContent="Apri";a.className=b.className;
+   if(b.getAttribute("style"))a.setAttribute("style",b.getAttribute("style"));
+   a.style.display="flex";a.style.alignItems="center";a.style.justifyContent="center";a.style.textDecoration="none";
+   b.replaceWith(a);
+  });
+ }
+ function resetInstall(){
+  installing=false;
+  installButtons().forEach(b=>{b.disabled=false;b.textContent="Installa l'app"});
+ }
+ window.addEventListener("appinstalled",setInstalled);
  window.eotmInstall=async()=>{
+  if(installed){location.href="./";return}
+  if(installing)return;
   if(!standalone()&&deferred){
    try{
     deferred.prompt();
     const r=await deferred.userChoice;
     deferred=null;window.__eotmInstallPrompt=null;
-    if(r&&r.outcome==="accepted"){show("Installazione avviata","Troverai l'icona di English on the Move sulla schermata Home o tra le applicazioni.");return}
-   }catch(e){deferred=null;window.__eotmInstallPrompt=null}
+    if(r&&r.outcome==="accepted"){
+     if(!installed){
+      setInstalling();
+      installTimer=setTimeout(setInstalled,90000);
+     }
+     return;
+    }
+    resetInstall();return;
+   }catch(e){deferred=null;window.__eotmInstallPrompt=null;resetInstall()}
   }
   const [title,text]=instructions();show(title,text);
  };
