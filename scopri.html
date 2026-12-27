@@ -112,28 +112,64 @@ a{color:inherit}
 <script>
 (function(){
  let deferred=null;
- const note=document.getElementById("note");
  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e});
- document.getElementById("install").addEventListener("click",async()=>{
-  if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone){note.textContent="L'app è già installata su questo dispositivo.";return}
-  if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;return}
+ const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+ function instructions(){
   const ua=navigator.userAgent||"";
-  note.textContent=/iphone|ipad|ipod/i.test(ua)
-   ?"Su iPhone: apri l'app in Safari, tocca Condividi, poi «Aggiungi alla schermata Home»."
-   :/android/i.test(ua)
-   ?"Su Android: apri l'app in Chrome, tocca i tre puntini, poi «Installa app»."
-   :"Dal menu del browser scegli «Installa app» o «Aggiungi alla schermata Home».";
- });
- document.getElementById("share").addEventListener("click",async()=>{
-  const data={title:"English on the Move — Inglese per italiani",text:"Impara l'inglese con 180 dialoghi dall'A1 al C1, gratis e senza pubblicità:",url:location.href};
+  if(standalone())return ["È già installata","Stai già usando English on the Move come app su questo dispositivo. Trovi la sua icona sulla schermata Home o tra le applicazioni."];
+  if(/iphone|ipad|ipod/i.test(ua))return ["Installa su iPhone","1. Apri questa pagina in Safari.\n2. Tocca il pulsante Condividi (quadrato con freccia in su).\n3. Scorri e tocca «Aggiungi alla schermata Home».\n4. Tocca «Aggiungi»."];
+  if(/android/i.test(ua))return ["Installa su Android","1. Apri questa pagina in Chrome.\n2. Tocca i tre puntini in alto a destra.\n3. Tocca «Installa app» oppure «Aggiungi a schermata Home».\n4. Conferma con «Installa»."];
+  return ["Installa sul computer","In Chrome: guarda a destra nella barra dell'indirizzo e tocca l'icona di installazione, oppure apri il menu con i tre puntini e scegli «Salva e condividi» → «Installa pagina come app».\n\nSe non vedi queste voci, copia il link qui sotto e aprilo in Chrome."];
+ }
+ function show(title,text){
+  document.getElementById("eotm-install-dialog")?.remove();
+  const box=document.createElement("div");
+  box.id="eotm-install-dialog";
+  box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label",title);
+  box.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px";
+  const card=document.createElement("div");
+  card.style.cssText="background:#fff;color:#1d1d1f;max-width:520px;width:100%;border-radius:18px;padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.35);font:17px/1.55 system-ui,sans-serif";
+  const h=document.createElement("h2");h.textContent=title;h.style.cssText="margin:0 0 12px;font-size:26px;line-height:1.15";
+  const p=document.createElement("p");p.textContent=text;p.style.cssText="white-space:pre-line;margin:0 0 18px";
+  const row=document.createElement("div");row.style.cssText="display:flex;gap:10px;flex-wrap:wrap";
+  const copy=document.createElement("button");copy.textContent="Copia il link dell'app";
+  copy.style.cssText="flex:1;min-height:50px;border:0;border-radius:12px;background:#e0393e;color:#fff;font-weight:700;font-size:16px;padding:12px;cursor:pointer";
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(new URL("./",location.href).href);copy.textContent="Link copiato"}catch(e){copy.textContent=new URL("./",location.href).href}};
+  const close=document.createElement("button");close.textContent="Chiudi";
+  close.style.cssText="flex:1;min-height:50px;border:2px solid #ddd;border-radius:12px;background:#fff;color:#1d1d1f;font-weight:700;font-size:16px;padding:12px;cursor:pointer";
+  close.onclick=()=>box.remove();
+  box.onclick=e=>{if(e.target===box)box.remove()};
+  row.append(copy,close);card.append(h,p,row);box.append(card);document.body.append(box);close.focus();
+ }
+ window.eotmInstall=async()=>{
+  if(!standalone()&&deferred){
+   try{
+    deferred.prompt();
+    const r=await deferred.userChoice;
+    deferred=null;
+    if(r&&r.outcome==="accepted"){show("Installazione avviata","Troverai l'icona di English on the Move sulla schermata Home o tra le applicazioni.");return}
+   }catch(e){deferred=null}
+  }
+  const [title,text]=instructions();show(title,text);
+ };
+ window.eotmShare=async()=>{
+  const url=new URL("scopri.html",location.href).href;
+  const data={title:"English on the Move — Inglese per italiani",text:"Sto imparando l'inglese con English on the Move: 180 dialoghi dall'A1 al C1, gratis e senza pubblicità. Provalo:",url};
   try{
    if(navigator.share){await navigator.share(data);return}
-   await navigator.clipboard.writeText(data.text+" "+data.url);
-   note.textContent="Link copiato: incollalo dove vuoi condividerlo.";
-  }catch(e){}
- });
- if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+   await navigator.clipboard.writeText(data.text+" "+url);
+   show("Link copiato","Il link della pagina di presentazione è stato copiato: incollalo dove vuoi condividerlo.");
+  }catch(e){
+   if(e&&e.name==="AbortError")return;
+   show("Condividi English on the Move",data.text+"\n\n"+url);
+  }
+ };
+ window.eotmShowInstallHelp=()=>{const [title,text]=instructions();show(title,text)};
 })();
+
+document.getElementById("install").addEventListener("click",()=>window.eotmInstall());
+document.getElementById("share").addEventListener("click",()=>window.eotmShare());
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
 </body>
 </html>
