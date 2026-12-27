@@ -240,6 +240,7 @@ button.pill{min-height:36px;color:var(--ink)}
 @media print{.top,.dock,.noprint{display:none!important}.cert{border-color:#333}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
+<script>window.__eotmInstallPrompt=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__eotmInstallPrompt=e});window.addEventListener("appinstalled",function(){window.__eotmInstallPrompt=null})</script>
 </head>
 <body>
 <div id="app"></div>
@@ -3003,8 +3004,8 @@ Promise.all([use("db"),use("user")]).then(async([db,user])=>{if(!db||!user)retur
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script>
 <script>
 (function(){
- let deferred=null;
- window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e});
+ let deferred=window.__eotmInstallPrompt||null;
+ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;window.__eotmInstallPrompt=e});
  const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
  function instructions(){
   const ua=navigator.userAgent||"";
@@ -3038,9 +3039,9 @@ Promise.all([use("db"),use("user")]).then(async([db,user])=>{if(!db||!user)retur
    try{
     deferred.prompt();
     const r=await deferred.userChoice;
-    deferred=null;
+    deferred=null;window.__eotmInstallPrompt=null;
     if(r&&r.outcome==="accepted"){show("Installazione avviata","Troverai l'icona di English on the Move sulla schermata Home o tra le applicazioni.");return}
-   }catch(e){deferred=null}
+   }catch(e){deferred=null;window.__eotmInstallPrompt=null}
   }
   const [title,text]=instructions();show(title,text);
  };

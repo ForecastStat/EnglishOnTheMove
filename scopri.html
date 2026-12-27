@@ -17,6 +17,8 @@
 <meta name="twitter:title" content="English on the Move — Inglese per italiani">
 <meta name="twitter:description" content="180 dialoghi dall'A1 al C1. Gratis, senza pubblicità, senza registrazione.">
 <meta name="twitter:image" content="og-image.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e0393e">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
@@ -56,6 +58,7 @@ a{color:inherit}
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"English on the Move","applicationCategory":"EducationalApplication","operatingSystem":"Android, iOS, Web","inLanguage":"it","description":"Corso gratuito di inglese per italiani: 180 dialoghi dall'A1 al C1 con sottotitoli, traduzione, quiz e pratica parlata.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Massimiliano Talarico"}}
 </script>
+<script>window.__eotmInstallPrompt=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__eotmInstallPrompt=e});window.addEventListener("appinstalled",function(){window.__eotmInstallPrompt=null})</script>
 </head>
 <body>
 <header class="hero"><div class="in">
@@ -64,6 +67,7 @@ a{color:inherit}
 <h1>Impara l’inglese ascoltando dialoghi veri</h1>
 <p><strong>180 dialoghi dall’A1 al C1</strong>, con sottotitoli e traduzione in italiano. In treno, in macchina, a passeggio o a casa.</p>
 <a class="cta" href="./">Apri l’app gratis</a>
+<button class="cta" id="share" style="background:transparent;color:#fff;border:2px solid rgba(255,255,255,.85);margin-top:12px">Condividi con un amico</button>
 <div class="bands" aria-hidden="true"><i style="background:#d81b60"></i><i style="background:#fff"></i><i style="background:#1f6fd1"></i><i style="background:#ef8a17"></i><i style="background:#7b4bb7"></i><i style="background:#12867f"></i></div>
 </div></header>
 
@@ -91,7 +95,6 @@ a{color:inherit}
 <p>Non serve uno store: l’installazione avviene dal browser, in pochi secondi.</p>
 <div class="row">
 <button class="cta dark" id="install">Installa l’app</button>
-<button class="cta ghost" id="share">Condividi con un amico</button>
 </div>
 <p id="note" role="status"></p>
 <div class="grid">
@@ -111,8 +114,8 @@ a{color:inherit}
 </main>
 <script>
 (function(){
- let deferred=null;
- window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e});
+ let deferred=window.__eotmInstallPrompt||null;
+ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;window.__eotmInstallPrompt=e});
  const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
  function instructions(){
   const ua=navigator.userAgent||"";
@@ -146,9 +149,9 @@ a{color:inherit}
    try{
     deferred.prompt();
     const r=await deferred.userChoice;
-    deferred=null;
+    deferred=null;window.__eotmInstallPrompt=null;
     if(r&&r.outcome==="accepted"){show("Installazione avviata","Troverai l'icona di English on the Move sulla schermata Home o tra le applicazioni.");return}
-   }catch(e){deferred=null}
+   }catch(e){deferred=null;window.__eotmInstallPrompt=null}
   }
   const [title,text]=instructions();show(title,text);
  };

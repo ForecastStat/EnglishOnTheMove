@@ -1,6 +1,6 @@
 // English on the Move: funziona anche offline dopo la prima apertura.
 // Quando aggiorni l'app, cambia il numero di versione qui sotto.
-const CACHE = "eotm-v5";
+const CACHE = "eotm-v6";
 const FILES = [
   "./", "index.html", "scopri.html", "privacy.html", "manifest.webmanifest", "og-image.png",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
