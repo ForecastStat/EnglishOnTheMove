@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Insegnante AI · prova · English on the Move</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e0393e">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:Archivo;font-weight:600;font-display:swap;src:url(fonts/archivo-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-weight:800;font-display:swap;src:url(fonts/archivo-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Fraunces;font-weight:800;font-display:swap;src:url(fonts/fraunces-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f2,#131416);--panel:light-dark(#f1ece2,#1e2024);--ink:light-dark(#1d1d1f,#f1f1f1);--mute:light-dark(#62646b,#a3a6ad);--line:light-dark(#dedede,#33363d);--red:#e0393e;--ok:light-dark(#11825a,#4ccf97);--warn:light-dark(#9a5b00,#f0b45a);--me:light-dark(#fde3e3,#4a2325)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+.top{background:var(--red);color:#fff;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top))}
+.top .in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top a{color:#fff;text-decoration:none;font-family:Archivo,sans-serif;font-weight:600}
+.top b{font-family:Archivo,sans-serif;font-weight:800;letter-spacing:.02em}
+.wrap{max-width:680px;margin:0 auto;padding:16px 16px 150px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:30px;line-height:1.15;margin:8px 0 6px}
+h2{font-family:Archivo,sans-serif;font-weight:800;font-size:19px;margin:0 0 8px}
+.lead{color:var(--mute);margin:0 0 16px}
+.card{background:var(--panel);border-radius:16px;padding:16px;margin:0 0 14px}
+details.card summary{cursor:pointer;font-family:Archivo,sans-serif;font-weight:800;font-size:19px;list-style:none}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:" ▾";color:var(--mute)}
+details[open].card summary{margin-bottom:8px}
+label.t{display:block;font-family:Archivo,sans-serif;font-weight:600;font-size:14px;color:var(--mute);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+input[type=url],input[type=text],select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.row{display:flex;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;cursor:pointer;line-height:1.2;text-align:left}
+.chip small{display:block;color:var(--mute);font-size:13px}
+.chip.on{border-color:var(--red);background:var(--red);color:#fff}
+.chip.on small{color:#ffe7e7}
+.btn{border:0;border-radius:12px;padding:12px 16px;background:var(--ink);color:var(--bg);font-family:Archivo,sans-serif;font-weight:800;cursor:pointer}
+.cta{display:block;width:100%;margin-top:16px;background:var(--red);color:#fff;font-size:18px;padding:14px}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.msg{margin:10px 0 0;font-size:15px}
+.small{font-size:14px;color:var(--mute)}
+.chk{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:16px}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:400}
+#talk{margin-top:4px}
+.talkh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 10px}
+.talkh span{font-size:14px;color:var(--mute)}
+.chat{display:flex;flex-direction:column;gap:8px}
+.bb{max-width:86%;padding:10px 14px;border-radius:18px;word-wrap:break-word}
+.bb.l{align-self:flex-start;background:var(--panel);border-bottom-left-radius:6px;cursor:pointer}
+.bb.r{align-self:flex-end;background:var(--me);border-bottom-right-radius:6px}
+.bb .it{color:var(--mute);font-size:15px;margin-top:6px;border-top:1px dashed var(--line);padding-top:6px}
+.bb .meta{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--mute)}
+.spk{border:0;background:transparent;padding:2px;cursor:pointer;color:var(--mute);display:inline-flex;vertical-align:middle}
+.spk svg{width:20px;height:20px}
+.stat{font-size:12px;color:var(--mute);margin-top:4px}
+.fix{align-self:flex-end;max-width:86%;font-size:15px;padding:8px 12px;border-radius:12px;border:1px solid var(--line)}
+.fix.ok{color:var(--ok);border-color:var(--ok)}
+.fix.bad{border-color:var(--warn)}
+.fix.bad b{color:var(--ink)}
+.fix .why{color:var(--mute)}
+.sys{align-self:center;font-size:14px;color:var(--mute);text-align:center;max-width:92%}
+.sys.err{color:var(--ink);background:var(--panel);border:1px solid var(--warn);border-radius:12px;padding:10px 12px}
+.typing::after{content:"";animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.dock .in{max-width:680px;margin:0 auto}
+.heard{font-size:14px;color:var(--mute);min-height:0;margin:0 4px 6px}
+.heard:empty{display:none}
+.idea{background:var(--panel);border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:15px}
+.ibtn{border:1px solid var(--line);background:var(--bg);border-radius:12px;width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.ibtn svg{width:22px;height:22px}
+.mic{width:56px;height:56px;border-radius:50%;background:var(--red);color:#fff;border:0}
+.mic svg{width:26px;height:26px}
+.mic.on{animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,57,62,.5)}70%{box-shadow:0 0 0 14px rgba(224,57,62,0)}100%{box-shadow:0 0 0 0 rgba(224,57,62,0)}}
+#say{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><a href="./">‹ Corso</a><b>Insegnante AI · prova</b></div></div>
+<main class="wrap">
+ <h1>Parla con l'insegnante</h1>
+ <p class="lead">Pagina di prova per scegliere il modello di AI. Parli o scrivi in inglese: l'insegnante risponde, corregge la tua frase e ti spiega l'errore in italiano. Se non sai come dire una cosa, scrivila in italiano: ti dirà come si dice.</p>
+
+ <details class="card" id="setup" open>
+  <summary>1. Collegamento</summary>
+  <p class="small">Incolla l'indirizzo che ti ha dato Cloudflare: finisce con <b>.workers.dev</b>.</p>
+  <div class="row"><input type="url" id="url" placeholder="https://eotm-insegnante.….workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="saveurl">Salva</button></div>
+  <p class="msg" id="urlmsg"></p>
+  <p class="small">Le frasi vanno ai server di Cloudflare per avere la risposta. Cloudflare dichiara che non le usa per addestrare i modelli e che non le conserva. Non scrivere dati personali.</p>
+ </details>
+
+ <section class="card" id="opts">
+  <h2>2. Scegli</h2>
+  <label class="t">Modello di AI</label><div class="chips" id="models"></div>
+  <label class="t">Livello</label><div class="chips" id="levels"></div>
+  <label class="t" for="scene">Situazione</label><select id="scene"></select>
+  <label class="chk"><input type="checkbox" id="voice"> Leggi ad alta voce le risposte</label>
+  <label class="chk"><input type="checkbox" id="allit"> Mostra subito l'italiano</label>
+  <button class="btn cta" id="start">Inizia la conversazione</button>
+  <p class="msg" id="startmsg"></p>
+ </section>
+
+ <section class="card" id="cmp" hidden>
+  <h2>Confronto su questo telefono</h2>
+  <div id="cmpt"></div>
+  <p class="small" id="today"></p>
+ </section>
+
+ <section id="talk" hidden>
+  <div class="talkh"><span id="talkinfo"></span><button class="btn ghost" id="restart">Ricomincia</button></div>
+  <div class="chat" id="chat"></div>
+ </section>
+</main>
+
+<div class="dock" id="dock" hidden><div class="in">
+ <div class="idea" id="ideabox" hidden></div>
+ <div class="heard" id="heard"></div>
+ <div class="row">
+  <button class="ibtn" id="idea" aria-label="Aiutino: cosa posso dire?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg></button>
+  <input type="text" id="say" placeholder="Scrivi la tua frase" autocomplete="off" enterkeyhint="send">
+  <button class="ibtn" id="send" aria-label="Invia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+  <button class="ibtn mic" id="mic" aria-label="Parla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
+ </div>
+</div></div>
+
+<script>
+"use strict";
+const KEY = "eotm-tutor-prova";
+const MOD = {
+  gemma: { name: "Gemma 4", by: "Google · consuma meno" },
+  mistral: { name: "Mistral Small 3.1", by: "Mistral · europeo" },
+  llama: { name: "Llama 3.3 70B", by: "Meta · il più grande" },
+};
+const LEVELS = ["A1", "A2", "B1", "B1+", "B2", "C1"];
+const SCENE = [
+  { it: "Al bar", en: "You are a friendly barista in a café in Dublin. The student is a customer who wants to order breakfast." },
+  { it: "In albergo", en: "You are a hotel receptionist in London. The student arrives to check in and has a booking." },
+  { it: "Chiedere la strada", en: "You are a local person in Edinburgh. The student is a tourist who asks you for directions." },
+  { it: "Al ristorante", en: "You are a waiter in a restaurant in New York. The student wants to order dinner." },
+  { it: "In un negozio", en: "You are a shop assistant in a clothes shop in Sydney. The student wants to buy a jacket." },
+  { it: "Colloquio di lavoro", en: "You are a friendly interviewer at a company in Toronto. The student is a candidate for an office job." },
+  { it: "In aeroporto", en: "You are a check-in agent at an airport. The student is checking in for a flight." },
+  { it: "Chiacchierata libera", en: "You are the student's English teacher. Have a relaxed chat about their day, work, family and hobbies." },
+];
+const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+
+let S = { url: "", model: "gemma", level: "A2", scene: 0, voice: true, allit: false, srLang: "", stats: {}, day: "", dayN: 0, dayNeu: 0 };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const $ = id => document.getElementById(id);
+const num = (x, d = 1) => Number(x).toLocaleString("it-IT", { maximumFractionDigits: d, minimumFractionDigits: 0 });
+const norm = t => String(t || "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
+let conv = [], busyNow = false, lastIdea = "", lastModel = "";
+
+/* ---------- collegamento ---------- */
+function cleanUrl(u) {
+  u = String(u || "").trim();
+  if (!u) return "";
+  if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+  try { return new URL(u).origin; } catch (e) { return ""; }
+}
+async function checkUrl() {
+  const m = $("urlmsg");
+  if (!S.url) { m.textContent = "Manca l'indirizzo."; return false; }
+  m.textContent = "Controllo il collegamento…";
+  try {
+    const r = await fetch(S.url + "/?check=1", { cache: "no-store" });
+    const j = await r.json();
+    if (j.ai) { m.innerHTML = "✅ <b>Collegato:</b> l'insegnante è pronto."; $("setup").open = false; return true; }
+    m.innerHTML = "⚠️ Il programma c'è, ma manca il collegamento con l'AI. Su Cloudflare apri la scheda <b>Bindings</b>, poi <b>Add binding</b>, <b>Workers AI</b>, e chiamalo <b>AI</b>.";
+  } catch (e) {
+    m.innerHTML = "❌ Non riesco a raggiungerlo. Controlla l'indirizzo (deve finire con <b>.workers.dev</b>) e la connessione.";
+  }
+  $("setup").open = true;
+  return false;
+}
+$("saveurl").onclick = () => { S.url = cleanUrl($("url").value); $("url").value = S.url; save(); checkUrl(); };
+(function fromHash() {
+  const m = location.hash.match(/[#&]w=([^&]+)/);
+  if (!m) return;
+  const u = cleanUrl(decodeURIComponent(m[1]));
+  if (u) { S.url = u; save(); }
+  history.replaceState(null, "", location.pathname + location.search);
+})();
+
+/* ---------- scelte ---------- */
+function drawOpts() {
+  $("models").innerHTML = "";
+  for (const k in MOD) {
+    const b = document.createElement("button");
+    b.className = "chip" + (S.model === k ? " on" : "");
+    b.innerHTML = MOD[k].name + "<small>" + MOD[k].by + "</small>";
+    b.onclick = () => { S.model = k; save(); drawOpts(); if (conv.length) { sys("Ora risponde " + MOD[k].name + "."); info(); } };
+    $("models").appendChild(b);
+  }
+  $("levels").innerHTML = "";
+  for (const l of LEVELS) {
+    const b = document.createElement("button");
+    b.className = "chip" + (S.level === l ? " on" : "");
+    b.textContent = l;
+    b.onclick = () => { S.level = l; save(); drawOpts(); info(); };
+    $("levels").appendChild(b);
+  }
+  if (!$("scene").options.length) SCENE.forEach((s, i) => $("scene").add(new Option(s.it, i)));
+  $("scene").value = S.scene;
+  $("voice").checked = S.voice;
+  $("allit").checked = S.allit;
+}
+$("scene").onchange = () => { S.scene = +$("scene").value; save(); };
+$("voice").onchange = () => { S.voice = $("voice").checked; save(); if (!S.voice && ss) ss.cancel(); };
+$("allit").onchange = () => { S.allit = $("allit").checked; save(); document.querySelectorAll(".bb .it").forEach(x => x.hidden = !S.allit); };
+function info() { $("talkinfo").textContent = MOD[S.model].name + " · " + S.level + " · " + SCENE[S.scene].it; }
+
+/* ---------- confronto ---------- */
+function drawStats() {
+  const ks = Object.keys(MOD).filter(k => S.stats[k] && S.stats[k].n);
+  $("cmp").hidden = !ks.length;
+  if (!ks.length) return;
+  let h = "<table><tr><th>Modello</th><th>Risposte</th><th>Attesa media</th><th>Neuroni per risposta</th><th>Risposte al giorno*</th></tr>";
+  for (const k of ks) {
+    const s = S.stats[k], avgN = s.nn ? s.neu / s.nn : null;
+    h += "<tr><td>" + MOD[k].name + "</td><td>" + s.n + "</td><td>" + num(s.ms / s.n / 1000) + " s</td><td>" +
+      (avgN === null ? "n.d." : num(avgN)) + "</td><td>" + (avgN ? "≈ " + num(Math.floor(10000 / avgN), 0) : "n.d.") + "</td></tr>";
+  }
+  $("cmpt").innerHTML = h + "</table><p class=\"small\">* 10.000 neuroni gratis al giorno ÷ neuroni per risposta. È il totale per tutti gli utenti insieme.</p>";
+  const d = new Date().toISOString().slice(0, 10);
+  $("today").textContent = S.day === d ? "Oggi da questo telefono: " + S.dayN + " risposte, circa " + num(S.dayNeu) + " neuroni su 10.000." : "";
+}
+function addStat(k, ms, neu) {
+  const s = S.stats[k] || (S.stats[k] = { n: 0, ms: 0, neu: 0, nn: 0 });
+  s.n++; s.ms += ms;
+  if (typeof neu === "number") { s.neu += neu; s.nn++; }
+  const d = new Date().toISOString().slice(0, 10);
+  if (S.day !== d) { S.day = d; S.dayN = 0; S.dayNeu = 0; }
+  S.dayN++; if (typeof neu === "number") S.dayNeu += neu;
+  save(); drawStats();
+}
+
+/* ---------- voce ---------- */
+const ss = window.speechSynthesis || null;
+let voices = [];
+function loadV() {
+  if (!ss) return;
+  const sc = v => (/en[-_]GB/i.test(v.lang) ? 3 : /en[-_]US/i.test(v.lang) ? 2 : 1) + (/google|natural|premium|enhanced|neural/i.test(v.name) ? 1 : 0);
+  voices = ss.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => sc(b) - sc(a));
+}
+if (ss) { loadV(); try { ss.addEventListener("voiceschanged", loadV); } catch (e) { ss.onvoiceschanged = loadV; } }
+function speak(text) {
+  if (!ss || !text) return;
+  if (!voices.length) loadV();
+  ss.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  if (voices[0]) { u.voice = voices[0]; u.lang = voices[0].lang; } else u.lang = "en-GB";
+  u.rate = /^A/.test(S.level) ? 0.9 : 1;
+  setTimeout(() => ss.speak(u), 60);
+}
+const spkBtn = text => { const b = document.createElement("button"); b.className = "spk"; b.innerHTML = SPK; b.setAttribute("aria-label", "Ascolta"); b.onclick = e => { e.stopPropagation(); speak(text); }; return b; };
+
+/* ---------- chat ---------- */
+const chat = $("chat");
+function scrollEnd(el) { setTimeout(() => el.scrollIntoView({ block: "end", behavior: "smooth" }), 30); }
+function sys(text, cls) { const el = document.createElement("div"); el.className = "sys " + (cls || ""); el.textContent = text; chat.appendChild(el); scrollEnd(el); return el; }
+function addMe(text) {
+  const el = document.createElement("div"); el.className = "bb r"; el.textContent = text; chat.appendChild(el); scrollEnd(el);
+  const m = { role: "user", content: text, el }; conv.push(m); return m;
+}
+function addTeacher(j, ms) {
+  const el = document.createElement("div"); el.className = "bb l";
+  const en = document.createElement("div"); en.textContent = j.reply; el.appendChild(en);
+  const it = document.createElement("div"); it.className = "it"; it.textContent = j.it || "(traduzione non arrivata)"; it.hidden = !S.allit; el.appendChild(it);
+  const meta = document.createElement("div"); meta.className = "meta"; meta.appendChild(spkBtn(j.reply));
+  const tip = document.createElement("span"); tip.textContent = "Tocca per l'italiano"; meta.appendChild(tip); el.appendChild(meta);
+  const st = document.createElement("div"); st.className = "stat";
+  st.textContent = MOD[j.model] ? MOD[j.model].name : j.model;
+  st.textContent += " · " + num(ms / 1000) + " s" + (j.tin !== null && j.tout !== null ? " · " + j.tin + " + " + j.tout + " token ≈ " + num(j.neuroni) + " neuroni" : "");
+  el.appendChild(st);
+  el.onclick = () => { it.hidden = !it.hidden; };
+  chat.appendChild(el); scrollEnd(el);
+  conv.push({ role: "assistant", reply: j.reply, el });
+}
+function addFix(me, j) {
+  const el = document.createElement("div");
+  const ok = j.fix === "OK" || (j.fix && norm(j.fix) === norm(me.content));
+  if (ok) { el.className = "fix ok"; el.textContent = "✓ Giusto!"; }
+  else if (j.fix) {
+    el.className = "fix bad";
+    el.append("Meglio: ");
+    const b = document.createElement("b"); b.textContent = j.fix; el.appendChild(b);
+    el.appendChild(spkBtn(j.fix));
+    if (j.note) { el.appendChild(document.createElement("br")); const w = document.createElement("span"); w.className = "why"; w.textContent = j.note; el.appendChild(w); }
+  } else return;
+  me.el.after(el);
+}
+const ERR = {
+  limite: "L'insegnante ha finito le risposte gratuite di oggi. Riprende dopo l'1 di notte (le 2 con l'ora legale).",
+  pagamento: "Questo modello ora su Cloudflare è a pagamento. Scegline un altro qui sopra.",
+  occupato: "I server di Cloudflare sono occupati. Riprova tra qualche secondo.",
+  origine: "L'insegnante non accetta richieste da questa pagina.",
+  binding: "Manca il collegamento con l'AI su Cloudflare (binding AI).",
+  rete: "Non riesco a raggiungere l'insegnante. Controlla la connessione e l'indirizzo.",
+  json: "Risposta non valida dall'insegnante.",
+};
+function showErr(code, detail) {
+  const el = sys((ERR[code] || "Qualcosa non ha funzionato.") + (detail ? " (" + detail + ")" : code && !ERR[code] ? " (codice: " + code + ")" : ""), "err");
+  const b = document.createElement("button"); b.className = "btn ghost"; b.style.marginTop = "8px"; b.textContent = "Riprova";
+  b.onclick = () => { el.remove(); ask(); };
+  el.appendChild(document.createElement("br")); el.appendChild(b);
+}
+function setBusy(v) { busyNow = v; ["send", "mic", "idea"].forEach(id => $(id).disabled = v); }
+
+async function ask() {
+  setBusy(true);
+  $("ideabox").hidden = true;
+  const typing = sys("L'insegnante scrive", "typing");
+  const body = {
+    model: S.model, level: S.level, scene: SCENE[S.scene].en,
+    history: conv.slice(-12).map(m => ({ role: m.role, content: String(m.role === "assistant" ? m.reply : m.content).slice(0, 450) })),
+  };
+  const t0 = performance.now();
+  let r = null, j;
+  try {
+    r = await fetch(S.url + "/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    j = await r.json().catch(() => ({ error: "json" }));
+  } catch (e) { j = { error: "rete" }; }
+  typing.remove();
+  const ms = Math.round(performance.now() - t0);
+  if (!r || !r.ok || j.error || !j.reply) { setBusy(false); showErr(j.error || "json", j.detail); return; }
+  const me = conv.length && conv[conv.length - 1].role === "user" ? conv[conv.length - 1] : null;
+  if (me) addFix(me, j);
+  addTeacher(j, ms);
+  addStat(j.model, ms, j.neuroni);
+  lastIdea = j.idea || "";
+  lastModel = j.model;
+  setBusy(false);
+  if (S.voice) speak(j.reply);
+}
+function send(text) {
+  text = String(text || "").trim().slice(0, 400);
+  if (!text || busyNow) return;
+  $("say").value = "";
+  addMe(text);
+  ask();
+}
+$("send").onclick = () => send($("say").value);
+$("say").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); send($("say").value); } });
+$("idea").onclick = () => {
+  const box = $("ideabox");
+  if (!box.hidden) { box.hidden = true; return; }
+  box.innerHTML = "";
+  if (!lastIdea) { box.textContent = "Nessun suggerimento per ora."; box.hidden = false; return; }
+  box.append("Potresti dire: «");
+  const b = document.createElement("b"); b.textContent = lastIdea; box.appendChild(b);
+  box.append("» ");
+  box.appendChild(spkBtn(lastIdea));
+  const use = document.createElement("button"); use.className = "btn ghost"; use.style.padding = "4px 10px"; use.textContent = "Usa";
+  use.onclick = () => { $("say").value = lastIdea; box.hidden = true; $("say").focus(); };
+  box.appendChild(use);
+  box.hidden = false;
+};
+
+async function start() {
+  if (!S.url) { $("startmsg").textContent = "Prima incolla l'indirizzo dell'insegnante (punto 1)."; $("setup").open = true; $("url").focus(); return; }
+  $("startmsg").textContent = "";
+  if (ss) { try { ss.speak(new SpeechSynthesisUtterance("")); } catch (e) {} }
+  conv = []; chat.innerHTML = ""; lastIdea = "";
+  $("talk").hidden = false; $("dock").hidden = false;
+  info();
+  sys("Situazione: " + SCENE[S.scene].it + ". Inizia l'insegnante.");
+  await ask();
+}
+$("start").onclick = start;
+$("restart").onclick = start;
+
+/* ---------- microfono ---------- */
+const SRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let rec = null;
+const MICERR = {
+  "not-allowed": "Il microfono è bloccato per questo sito. In Chrome tocca i tre puntini ⋮ › Impostazioni › Impostazioni sito › Microfono e attivalo. Intanto puoi scrivere.",
+  "service-not-allowed": "Il servizio vocale del telefono non è disponibile. Puoi scrivere la frase.",
+  "network": "Serve la connessione a internet per riconoscere la voce.",
+  "audio-capture": "Il microfono è usato da un'altra app (chiamata, registratore). Chiudila e riprova.",
+  "aborted": "L'ascolto si è interrotto. Tocca di nuovo il microfono.",
+};
+const heard = t => { $("heard").textContent = t; };
+function listen(langTry) {
+  if (!SRec) { heard("Su questo telefono il riconoscimento vocale non c'è: scrivi la frase."); return; }
+  if (rec && !langTry) { try { rec.stop(); } catch (e) {} return; }
+  if (busyNow) return;
+  if (ss) ss.cancel();
+  let r;
+  try { r = new SRec(); } catch (e) { heard("Il microfono non si è avviato. Riprova. (codice: create)"); return; }
+  const lang = langTry || S.srLang || "en-GB";
+  rec = r; r.lang = lang; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
+  let fin = "", live = "", err = "", started = false;
+  const on = () => { if (started) return; started = true; $("mic").classList.add("on"); heard("Ti ascolto… parla adesso"); };
+  r.onstart = on; r.onaudiostart = on;
+  r.onresult = e => {
+    on(); fin = ""; live = "";
+    for (let i = 0; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) fin += x[0].transcript + " "; else live += x[0].transcript; }
+    heard("«" + (fin + live).trim() + "»");
+  };
+  r.onerror = e => { err = e.error || "x"; };
+  r.onend = () => {
+    if (rec === r) rec = null;
+    $("mic").classList.remove("on");
+    const said = (fin || live).trim();
+    if (said) { heard(""); send(said); return; }
+    if (err === "language-not-supported" && lang !== "en-US") { S.srLang = "en-US"; save(); listen("en-US"); return; }
+    heard((MICERR[err] || "Non ho sentito nulla. Tocca il microfono, aspetta «Ti ascolto…» e parla.") + (err ? " (codice: " + err + ")" : ""));
+  };
+  heard("Avvio del microfono…");
+  try { r.start(); } catch (e) { rec = null; heard("Il microfono non si è avviato. Riprova. (codice: start)"); return; }
+  setTimeout(() => {
+    if (!started && rec === r) { try { r.abort(); } catch (e) {} rec = null; $("mic").classList.remove("on"); heard("Il microfono non risponde. Puoi scrivere la frase. (codice: nessuna risposta)"); }
+  }, 8000);
+}
+$("mic").onclick = () => listen();
+
+/* ---------- avvio ---------- */
+$("url").value = S.url;
+drawOpts(); drawStats();
+if (S.url) checkUrl();
+</script>
+</body>
+</html>
