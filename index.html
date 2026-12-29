@@ -237,6 +237,75 @@ button.pill{min-height:36px;color:var(--ink)}
 .mhelp{background:var(--panel);border-radius:14px;padding:12px 16px;margin:10px 0;font-size:16px;text-align:left}
 .mhelp b{display:block;margin-top:8px}.mhelp ol{margin:4px 0;padding-left:20px}.mhelp li{margin:3px 0}
 .lsel.lock{opacity:.5}
+/* conversazione con l'insegnante */
+.tq-v [hidden],.tq-v[hidden],#tqh [hidden]{display:none!important}
+.tq-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.tq-who{border:2px solid var(--line);border-radius:18px;background:var(--bg);padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.tq-who[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--bg))}
+.tq-who b{font:800 18px Fraunces,Georgia,serif}
+.tq-mini{width:96px;height:96px;display:block}
+.tq-svg{width:100%;height:100%;display:block;border-radius:50%}
+.tq-mini .tq-mouth>*{display:none}.tq-mini .tq-m-rest{display:inline}
+.tq-v{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.tq-info{flex:1;min-width:0;text-align:center;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tq-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 16px 8px;gap:8px}
+.tq-av{position:relative;width:min(56vw,30vh,250px);aspect-ratio:1;border-radius:50%}
+.tq-ring{position:absolute;inset:-9px;border-radius:50%;border:4px solid var(--c);opacity:0;pointer-events:none}
+.tq-av[data-st=listen] .tq-ring{animation:tqring 1.3s ease-out infinite}
+@keyframes tqring{0%{opacity:.85;transform:scale(.97)}100%{opacity:0;transform:scale(1.09)}}
+.tq-dots{position:absolute;right:-4px;top:4%;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:2px 10px;font-size:22px;line-height:1.2;display:none;letter-spacing:2px}
+.tq-av[data-st=think] .tq-dots{display:block}
+.tq-dots i{font-style:normal;animation:tqdot 1.2s infinite}.tq-dots i:nth-child(2){animation-delay:.2s}.tq-dots i:nth-child(3){animation-delay:.4s}
+@keyframes tqdot{0%,100%{opacity:.2}50%{opacity:1}}
+.tq-head{transform-box:view-box;transform-origin:100px 140px;transition:transform .35s}
+.tq-av[data-st=idle] .tq-head{animation:tqbreathe 4s ease-in-out infinite}
+@keyframes tqbreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+.tq-av[data-st=listen] .tq-head{transform:rotate(-4deg)}
+.tq-av[data-st=talk] .tq-head{animation:tqbob .9s ease-in-out infinite}
+@keyframes tqbob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.5px) rotate(1deg)}}
+.tq-eye{transform-box:fill-box;transform-origin:center;transition:transform .08s}
+.tq-blink .tq-eye{transform:scaleY(.12)}
+.tq-pup,.tq-brow{transition:transform .3s}
+.tq-av[data-st=think] .tq-pup{transform:translate(-2px,-4px)}
+.tq-happy .tq-brow,.tq-av[data-st=think] .tq-brow{transform:translateY(-2.5px)}
+.tq-av .tq-mouth>*{display:none}
+.tq-av[data-v=rest] .tq-m-rest,.tq-av[data-v=small] .tq-m-small,.tq-av[data-v=A] .tq-m-A,.tq-av[data-v=E] .tq-m-E,.tq-av[data-v=O] .tq-m-O,.tq-av[data-v=M] .tq-m-M,.tq-av[data-v=happy] .tq-m-happy{display:inline}
+.tq-name{font-size:15px;color:var(--mute);text-align:center}.tq-name b{color:var(--ink)}
+.tq-subs{width:100%;max-width:600px;text-align:center;display:flex;flex-direction:column;gap:6px;min-height:110px}
+.tq-t{font-size:21px;line-height:1.35;cursor:pointer}.tq-t:empty{display:none}
+.tq-it{color:var(--mute);font-size:16px;font-style:italic}
+.tq-me{color:var(--mute);font-size:15px}
+.tq-fix,.tq-cfix{font-size:15px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--line)}
+.tq-fix{align-self:center}.tq-cfix{align-self:flex-end;max-width:86%}
+.tq-fix.ok,.tq-cfix.ok{color:var(--ok);border-color:var(--ok)}
+.tq-fix.bad,.tq-cfix.bad{border-color:var(--l3)}
+.tq-why{color:var(--mute)}
+.tq-heard{font-size:15px;color:var(--mute);font-style:italic}
+.tq-err{font-size:15px;background:var(--panel);border:1.5px solid var(--l3);border-radius:12px;padding:8px 12px}
+.tq-me:empty,.tq-fix:empty,.tq-heard:empty,.tq-err:empty{display:none}
+.tq-ctl{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));z-index:4}
+.tq-in{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.tq-modes{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.tq-modes .chip{min-height:38px;padding:4px 12px;font-size:14px}
+.tq-row{display:flex;align-items:center;justify-content:center;gap:22px}
+.tq-ib{border:1.5px solid var(--line);background:var(--bg);border-radius:50%;width:52px;height:52px;display:grid;place-items:center;flex:none;color:var(--ink);padding:0}
+.tq-ib svg{width:24px;height:24px}
+.tq-big{width:76px;height:76px;border-radius:50%;border:0;background:var(--c);color:#fff;display:grid;place-items:center;flex:none;padding:0;box-shadow:0 6px 18px color-mix(in srgb,var(--c) 40%,transparent)}
+.tq-big svg{width:32px;height:32px}.tq-big.on{animation:pulse 1.2s infinite}
+.tq-lab{font-size:13px;color:var(--mute);text-align:center;margin-top:-4px}
+.tq-idea{background:var(--panel);border-radius:12px;padding:8px 12px;font-size:15px;text-align:center}
+.tq-type{display:flex;gap:8px;align-items:center}
+.tq-hint{font-size:13px;color:var(--mute);text-align:center;margin:0}
+.tq-sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;z-index:20}
+.tq-box{background:var(--bg);width:100%;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px 28px}
+.tq-sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.tq-sh h2{font-size:22px}
+.tq-chat{display:flex;flex-direction:column;gap:8px}
+.tq-bb{max-width:86%;padding:10px 14px;border-radius:16px;font-size:17px;line-height:1.45}
+.tq-bb.l{align-self:flex-start;background:var(--panel);border-bottom-left-radius:4px}
+.tq-bb.r{align-self:flex-end;background:color-mix(in srgb,var(--c) 12%,var(--bg));border:1.5px solid color-mix(in srgb,var(--c) 40%,transparent);border-bottom-right-radius:4px}
+.tq-bb.lost{opacity:.5}
+.tq-cit{display:block;color:var(--mute);font-style:italic;font-size:15px;margin-top:4px}
+.tq-sys{align-self:center;font-size:14px;color:var(--mute);text-align:center}
 @media print{.top,.dock,.noprint{display:none!important}.cert{border-color:#333}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -2445,32 +2514,314 @@ function review(){stopAudio();let list=shuf(dueList()),k=0,known=0;const again=n
   window.scrollTo(0,0)};
  draw(false)}
 
-/* ---------- hands-free ---------- */
-const H={list:[],li:0,line:0,tok:0,on:false,wl:null,lv:0};
-function hfLevels(){return LV.map((L,li)=>li).filter(li=>D.some((d,i)=>d.lv===li&&open(i)))}
-function handsFree(){stopAudio();const lvs=hfLevels(),nx=D.findIndex((d,i)=>open(i)&&!passed(d));H.lv=lvs.includes(H.lv)?H.lv:(nx>=0?D[nx].lv:lvs[0]||0);
- const build=()=>{H.list=D.map((d,i)=>i).filter(i=>D[i].lv===H.lv&&open(i));H.li=0;H.line=0};build();
- app.innerHTML=`<div style="--c:${LV[H.lv].c}" id="hfr"><div class="top"><div class="in"><button class="back" id="bk">‹ Esci</button><span class="tag">Mani libere</span></div></div>
- <main class="wrap"><h1 class="ltitle">Mani libere</h1><p class="sit">I dialoghi del livello scorrono da soli, uno dopo l'altro. Con la pausa attiva, dopo ogni frase hai il tempo di ripeterla ad alta voce.</p>
- <div class="chips" role="group" aria-label="Livello">${lvs.map(li=>`<button class="chip" data-lv="${li}" aria-pressed="${li===H.lv}">${LV[li].tag}</button>`).join("")}</div>
- <div class="chips"><button class="chip" id="rep" aria-pressed="${S.hfrep}">${S.hfrep?"Pausa per ripetere: sì":"Pausa per ripetere: no"}</button></div>
- <div class="hfc"><p class="hft" id="hft"></p><p class="hfw" id="hfw"></p><p class="hfl" id="hfl">Tocca il pulsante per iniziare.</p></div>
- <div class="hfb"><button class="play" id="hfp" aria-label="Avvia">${IC.play}</button><button class="cta ghost" id="hfn">Dialogo successivo</button></div>
- <p class="hint">Lo schermo resta acceso mentre ascolti. Se guidi, ascolta soltanto e non guardarlo.</p></main></div>`;
- const show=()=>{const d=D[H.list[H.li]];if(!d)return;const x=d.lines[Math.min(H.line,d.lines.length-1)];
-  document.getElementById("hft").textContent=`${LV[d.lv].tag} · ${d.t}`;document.getElementById("hfw").textContent=d.sp[x.s];document.getElementById("hfl").textContent=x.t};
- const btn=()=>{const b=document.getElementById("hfp");if(b){b.innerHTML=H.on?IC.pause:IC.play;b.setAttribute("aria-label",H.on?"Pausa":"Avvia")}};
- const lock=on=>{try{if(on&&navigator.wakeLock&&!H.wl)navigator.wakeLock.request("screen").then(w=>H.wl=w).catch(()=>{});if(!on&&H.wl){H.wl.release().catch(()=>{});H.wl=null}}catch(e){}};
- const run=()=>{const my=++H.tok;const step=()=>{if(my!==H.tok||!document.getElementById("hfr"))return;const d=D[H.list[H.li]];if(!d)return;
-   if(H.line>=d.lines.length){H.li=(H.li+1)%H.list.length;H.line=0;show();setTimeout(step,2500);return}
-   const x=d.lines[H.line];show();sayOne(d,x.s,x.t,()=>{if(my!==H.tok)return;H.line++;setTimeout(step,S.hfrep?1200+words(x.t).length*450:600)})};step()};
- const stop=()=>{H.tok++;H.on=false;stopAudio();lock(false);btn()};
- document.getElementById("hfp").onclick=()=>{if(!tts&&!ss){return}if(H.on)stop();else{H.on=true;lock(true);btn();run()}};
- document.getElementById("hfn").onclick=()=>{H.li=(H.li+1)%Math.max(H.list.length,1);H.line=0;show();if(H.on)run()};
- document.getElementById("rep").onclick=e=>{S.hfrep=!S.hfrep;save();e.currentTarget.textContent=S.hfrep?"Pausa per ripetere: sì":"Pausa per ripetere: no";e.currentTarget.setAttribute("aria-pressed",String(S.hfrep))};
- app.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{stop();H.lv=+b.dataset.lv;handsFree()});
- document.getElementById("bk").onclick=()=>{stop();home()};
- show();window.scrollTo(0,0)}
+/* ---------- conversazione con l'insegnante (AI) ---------- */
+// L'indirizzo del programma su Cloudflare è scritto nel file insegnante.txt, accanto a questa pagina.
+const TQ={url:null,active:false,busy:false,paused:false,retry:false,sil:0,conv:[],last:null,phase:"idle",sayId:0,ltok:0,mouthT:null,mouthI:0,mouthSeq:[],wake:null,blinkT:null};
+const TQS=[
+ {it:"Al bar",c:"Dublino",en:"You are a friendly barista in a café in Dublin. The student is a customer who wants to order breakfast."},
+ {it:"In albergo",c:"Londra",en:"You are a hotel receptionist in London. The student arrives to check in and has a booking."},
+ {it:"Chiedere la strada",c:"Edimburgo",en:"You are a local person in Edinburgh. The student is a tourist who asks you for directions."},
+ {it:"Al ristorante",c:"New York",en:"You are a waiter in a restaurant in New York. The student wants to order dinner."},
+ {it:"In un negozio",c:"Sydney",en:"You are a shop assistant in a clothes shop in Sydney. The student wants to buy a jacket."},
+ {it:"Colloquio di lavoro",c:"Toronto",en:"You are a friendly interviewer at a company in Toronto. The student is a candidate for an office job."},
+ {it:"In aeroporto",c:"",en:"You are a check-in agent at an airport. The student is checking in for a flight."},
+ {it:"Chiacchierata libera",c:"",en:"You are the student's English teacher. Have a relaxed chat about their day, work, family and hobbies."}];
+const TQM=[["free","Mani libere"],["ptt","Premo e parlo"],["type","Scrivo"]];
+const TQMH={free:"Non tocchi niente: l'insegnante parla, poi ti ascolta, e così via. Ideale in macchina, con il telefono nel supporto.",ptt:"Tocchi il microfono ogni volta che vuoi parlare.",type:"Scrivi invece di parlare: va bene anche in treno. Se non sai come si dice, scrivilo in italiano."};
+const TQIC={chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/><path d="M9 11.5h.01M12 11.5h.01M15 11.5h.01"/></svg>',
+ bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>',
+ again:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
+ send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>'};
+function tqSet(){const d={face:"emma",mode:"free",sayfix:true,allit:false,lv:null,sc:0,n:0};
+ if(!S.tch||typeof S.tch!=="object")S.tch={};for(const k in d)if(!(k in S.tch))S.tch[k]=d[k];return S.tch}
+const tqName=()=>tqSet().face==="james"?"James":"Emma";
+const tqNorm=t=>String(t||"").toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim();
+async function tqUrl(){if(TQ.url)return TQ.url;
+ try{const r=await fetch("insegnante.txt",{cache:"no-store"});if(!r.ok)return"";
+  let u=((await r.text()).trim().split(/\s+/)[0]||"");if(!u||/[<>"']/.test(u))return"";
+  if(!/^https?:\/\//i.test(u))u="https://"+u;TQ.url=new URL(u).origin;return TQ.url}catch(e){return""}}
+
+/* i due insegnanti, disegnati (id serve a non ripetere gli identificativi nella pagina) */
+function tqFace(k,id){const M=(lip,dark,tongue,y)=>`<g class="tq-mouth">
+ <path class="tq-m-rest" d="M89 ${y-3} q11 8 22 0" stroke="${lip}" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <ellipse class="tq-m-small" cx="100" cy="${y-1}" rx="6" ry="3.6" fill="${dark}"/>
+ <g class="tq-m-A"><ellipse cx="100" cy="${y}" rx="9" ry="8.5" fill="${dark}"/><ellipse cx="100" cy="${y+4.5}" rx="5" ry="3" fill="${tongue}"/></g>
+ <g class="tq-m-E"><rect x="88" y="${y-5}" width="24" height="8.5" rx="4.2" fill="${dark}"/><rect x="90.5" y="${y-5}" width="19" height="3" rx="1.5" fill="#fff"/></g>
+ <ellipse class="tq-m-O" cx="100" cy="${y}" rx="5.6" ry="6.6" fill="${dark}"/>
+ <path class="tq-m-M" d="M90 ${y-1} h20" stroke="${lip}" stroke-width="3.2" stroke-linecap="round"/>
+ <g class="tq-m-happy"><path d="M86 ${y-6} q14 17 28 0 z" fill="${dark}"/><path d="M88.5 ${y-5.6} h23 q-2 4 -11.5 4 q-9.5 0 -11.5 -4z" fill="#fff"/></g></g>`;
+ if(k==="james")return`<svg class="tq-svg" viewBox="0 0 200 200" role="img" aria-label="James, l'insegnante"><defs><clipPath id="tqc${id}"><circle cx="100" cy="100" r="100"/></clipPath></defs><g clip-path="url(#tqc${id})">
+ <circle cx="100" cy="100" r="100" fill="#d6e6f2"/><path d="M26 200 C29 160 62 146 100 146 C138 146 171 160 174 200 Z" fill="#2f4b7c"/><path d="M84 146 L100 168 L116 146" fill="#f4f1ea"/>
+ <path d="M87 118 h26 v28 c0 9 -26 9 -26 0 z" fill="#b97a52"/>
+ <g class="tq-head"><ellipse cx="62" cy="94" rx="7.5" ry="10.5" fill="#c08259"/><ellipse cx="138" cy="94" rx="7.5" ry="10.5" fill="#c08259"/>
+ <ellipse cx="100" cy="90" rx="38" ry="45" fill="#c98b62"/>
+ <path d="M62 84 C58 50 80 36 102 36 C126 36 145 50 139 84 C136 70 126 60 104 59 C84 58 70 66 62 84 Z" fill="#2d2a26"/>
+ <path d="M68 104 C71 126 86 136 100 136 C114 136 129 126 132 104 C124 120 112 126 100 126 C88 126 76 120 68 104 Z" fill="#2d2a26" opacity=".2"/>
+ <g class="tq-brow"><path d="M73 72 q10 -5 21 -1" stroke="#231f1c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M106 71 q11 -4 21 1" stroke="#231f1c" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+ <g class="tq-pup"><g class="tq-eye"><ellipse cx="84" cy="87" rx="4.6" ry="5.8" fill="#1f1a17"/><circle cx="85.6" cy="85" r="1.6" fill="#fff"/></g><g class="tq-eye"><ellipse cx="116" cy="87" rx="4.6" ry="5.8" fill="#1f1a17"/><circle cx="117.6" cy="85" r="1.6" fill="#fff"/></g></g>
+ <g fill="none" stroke="#2b2b2b" stroke-width="2.6"><rect x="71" y="77" width="26" height="20" rx="8" fill="#fff" fill-opacity=".14"/><rect x="103" y="77" width="26" height="20" rx="8" fill="#fff" fill-opacity=".14"/><path d="M97 85 h6"/><path d="M71 84 l-8 -2"/><path d="M129 84 l8 -2"/></g>
+ <path d="M100 94 q-5 9 0.5 12" stroke="#a96d47" stroke-width="2.5" fill="none" stroke-linecap="round"/>${M("#5b2a22","#4a1f1a","#d7605c",117)}</g></g></svg>`;
+ return`<svg class="tq-svg" viewBox="0 0 200 200" role="img" aria-label="Emma, l'insegnante"><defs><clipPath id="tqc${id}"><circle cx="100" cy="100" r="100"/></clipPath></defs><g clip-path="url(#tqc${id})">
+ <circle cx="100" cy="100" r="100" fill="#f7dccd"/><path d="M28 200 C31 162 62 148 100 148 C138 148 169 162 172 200 Z" fill="#2f7f79"/><path d="M82 148 Q100 166 118 148" fill="none" stroke="#256660" stroke-width="5"/>
+ <g class="tq-head"><path d="M54 96 C50 52 72 30 100 30 C128 30 150 52 146 96 C148 118 153 134 147 146 C139 157 124 153 117 146 L83 146 C76 153 61 157 53 146 C47 134 52 118 54 96 Z" fill="#5a3825"/>
+ <path d="M88 118 h24 v30 c0 9 -24 9 -24 0 z" fill="#e5ac87"/>
+ <ellipse cx="62" cy="94" rx="7" ry="10" fill="#efbf9c"/><ellipse cx="138" cy="94" rx="7" ry="10" fill="#efbf9c"/>
+ <circle cx="62" cy="106" r="2.6" fill="#f0b45a"/><circle cx="138" cy="106" r="2.6" fill="#f0b45a"/>
+ <ellipse cx="100" cy="90" rx="38" ry="44" fill="#f5c9a6"/>
+ <path d="M61 86 C59 54 80 41 102 41 C126 41 143 57 140 86 C131 72 115 63 97 65 C84 67 71 75 61 86 Z" fill="#5a3825"/>
+ <g class="tq-brow"><path d="M74 73 q10 -6 20 -1" stroke="#4a2c1d" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M106 72 q10 -5 20 1" stroke="#4a2c1d" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
+ <g class="tq-pup"><g class="tq-eye"><ellipse cx="84" cy="87" rx="5" ry="6.2" fill="#2b2422"/><circle cx="85.8" cy="84.8" r="1.7" fill="#fff"/></g><g class="tq-eye"><ellipse cx="116" cy="87" rx="5" ry="6.2" fill="#2b2422"/><circle cx="117.8" cy="84.8" r="1.7" fill="#fff"/></g></g>
+ <path d="M100 93 q-4.5 9 0.5 11.5" stroke="#d6966f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+ <circle cx="74" cy="104" r="7" fill="#f08a7e" opacity=".28"/><circle cx="126" cy="104" r="7" fill="#f08a7e" opacity=".28"/>${M("#8c3b33","#6b2a25","#e46f6a",116)}</g></g></svg>`}
+
+/* ---------- pagina di scelta ---------- */
+async function teacherHome(){stopAudio();stopRec();tqStop();const t=tqSet();
+ if(t.lv==null){const r=resumeIdx();t.lv=r>=0?D[r].lv:1}
+ const tog=(on,a)=>a+": "+(on?"sì":"no");
+ app.innerHTML=`<div style="--c:${LV[3].c}" id="tqh"><div class="top"><div class="in"><button class="back" id="bk">‹ Inizio</button><span class="tag">Conversazione</span></div></div>
+ <main class="wrap"><h1 class="ltitle">Conversazione</h1><p class="sit">Parli in inglese con un'insegnante virtuale: ti risponde, corregge le tue frasi e ti spiega gli errori in italiano.</p>
+ <div class="note warn" id="tqoff" hidden><b>L'insegnante non è ancora collegato</b>Per chi gestisce il corso: manca il file insegnante.txt con l'indirizzo del programma su Cloudflare.</div>
+ <p class="kick" style="margin-top:22px">Con chi parli</p>
+ <div class="tq-pick">${["emma","james"].map(k=>`<button class="tq-who" data-f="${k}" aria-pressed="${t.face===k}"><span class="tq-mini">${tqFace(k,"p"+k)}</span><b>${k==="james"?"James":"Emma"}</b></button>`).join("")}</div>
+ <p class="kick" style="margin-top:22px">Livello</p><div class="chips" style="margin-top:6px">${LV.map((x,i)=>`<button class="chip" data-lv="${i}" aria-pressed="${t.lv===i}">${x.tag}</button>`).join("")}</div>
+ <p class="kick" style="margin-top:22px">Situazione</p><div class="chips" style="margin-top:6px">${TQS.map((x,i)=>`<button class="chip" data-sc="${i}" aria-pressed="${t.sc===i}">${x.it}${x.c?" · "+x.c:""}</button>`).join("")}</div>
+ <p class="kick" style="margin-top:22px">Come vuoi parlare</p><div class="chips" style="margin-top:6px">${TQM.map(([k,n])=>`<button class="chip" data-md="${k}" aria-pressed="${t.mode===k}">${n}</button>`).join("")}</div>
+ <p class="hint" id="tqmh">${TQMH[t.mode]}</p>
+ <div class="chips"><button class="chip" id="tqfx" aria-pressed="${t.sayfix}">${tog(t.sayfix,"Correzioni anche a voce")}</button><button class="chip" id="tqit" aria-pressed="${t.allit}">${tog(t.allit,"Italiano subito")}</button></div>
+ <div class="note"><b>Da sapere</b>Le frasi vanno ai server di Cloudflare per preparare la risposta: non vengono usate per addestrare l'intelligenza artificiale. Non dire dati personali. Serve internet. Le risposte gratuite sono limitate ogni giorno per tutti gli utenti insieme: se finiscono, l'insegnante riprende il giorno dopo. Comandi a voce in inglese: «repeat», «help», «translate», «slower», «stop».</div>
+ </main><div class="dock"><button class="cta" id="tqgo">Inizia la conversazione</button></div></div>`;
+ const q=s=>app.querySelectorAll(s),press=(sel,el)=>q(sel).forEach(b=>b.setAttribute("aria-pressed",String(b===el)));
+ q("[data-f]").forEach(b=>b.onclick=()=>{t.face=b.dataset.f;save();press("[data-f]",b)});
+ q("[data-lv]").forEach(b=>b.onclick=()=>{t.lv=+b.dataset.lv;save();press("[data-lv]",b)});
+ q("[data-sc]").forEach(b=>b.onclick=()=>{t.sc=+b.dataset.sc;save();press("[data-sc]",b)});
+ q("[data-md]").forEach(b=>b.onclick=()=>{t.mode=b.dataset.md;save();press("[data-md]",b);document.getElementById("tqmh").textContent=TQMH[t.mode]});
+ const fx=document.getElementById("tqfx"),it=document.getElementById("tqit");
+ fx.onclick=()=>{t.sayfix=!t.sayfix;save();fx.textContent=tog(t.sayfix,"Correzioni anche a voce");fx.setAttribute("aria-pressed",String(t.sayfix))};
+ it.onclick=()=>{t.allit=!t.allit;save();it.textContent=tog(t.allit,"Italiano subito");it.setAttribute("aria-pressed",String(t.allit))};
+ document.getElementById("bk").onclick=home;
+ const go=document.getElementById("tqgo");
+ go.onclick=async()=>{if(go.getAttribute("aria-disabled")==="true")return;
+  if(ss){try{ss.cancel();ss.speak(new SpeechSynthesisUtterance(" "))}catch(e){}}
+  const u=await tqUrl();if(!u){document.getElementById("tqoff").hidden=false;return}teacherCall()};
+ window.scrollTo(0,0);
+ const u=await tqUrl();if(!u&&document.getElementById("tqh")){document.getElementById("tqoff").hidden=false;go.setAttribute("aria-disabled","true")}}
+
+/* ---------- la conversazione ---------- */
+function teacherCall(){const t=tqSet();stopAudio();stopRec();
+ Object.assign(TQ,{active:true,busy:false,paused:false,retry:false,sil:0,conv:[],last:null});
+ app.innerHTML=`<div style="--c:${LV[3].c}" id="tqv" class="tq-v">
+ <div class="top"><div class="in"><button class="back" id="bk">‹ Fine</button><span class="tq-info">${tqName()} · ${esc(TQS[t.sc].it)} · ${LV[t.lv].tag}</span><button class="back" id="tqtx">Testo</button></div></div>
+ <div class="tq-stage"><div class="tq-av" id="tqav" data-st="idle" data-v="rest">${tqFace(t.face,"c")}<span class="tq-ring"></span><span class="tq-dots"><i>•</i><i>•</i><i>•</i></span></div>
+  <div class="tq-name"><b>${tqName()}</b> · <span id="tqst"></span></div>
+  <div class="tq-subs"><div class="tq-t" id="tqT"></div><div class="tq-it" id="tqIT" hidden></div><div class="tq-me" id="tqMe"></div><div class="tq-fix" id="tqFix"></div><div class="tq-heard" id="tqH"></div><div class="tq-err" id="tqE"></div></div></div>
+ <div class="tq-ctl"><div class="tq-in">
+  <div class="tq-idea" id="tqI" hidden></div>
+  <div class="tq-modes" id="tqmodes"></div>
+  <div class="tq-row"><button class="tq-ib" id="tqidea" aria-label="Aiutino: cosa posso dire?">${TQIC.bulb}</button><button class="tq-big" id="tqmic" aria-label="Parla"></button><button class="tq-ib" id="tqrep" aria-label="Ripeti l'ultima frase">${TQIC.again}</button></div>
+  <div class="tq-lab" id="tqlab"></div>
+  <div class="tq-type" id="tqtype" hidden><input class="inp" id="tqsay" placeholder="Scrivi la tua frase" autocomplete="off" enterkeyhint="send"><button class="tq-ib" id="tqsend" aria-label="Invia">${TQIC.send}</button></div>
+  <p class="tq-hint" id="tqhint"></p></div></div>
+ <div class="tq-sheet" id="tqsheet" hidden><div class="tq-box"><div class="tq-in"><div class="tq-sh"><h2>La conversazione</h2><button class="chip" id="tqclose">Chiudi</button></div><div class="tq-chat" id="tqchat"></div></div></div></div></div>`;
+ const $=id=>document.getElementById(id);
+ $("bk").onclick=()=>{tqStop();teacherHome()};
+ $("tqtx").onclick=()=>{$("tqsheet").hidden=false};$("tqclose").onclick=()=>{$("tqsheet").hidden=true};
+ $("tqsheet").onclick=e=>{if(e.target.id==="tqsheet")e.target.hidden=true};
+ $("tqT").onclick=()=>{const i=$("tqIT");if(i.textContent)i.hidden=!i.hidden};
+ $("tqmic").onclick=tqMicTap;
+ $("tqrep").onclick=()=>{if(TQ.last&&TQ.active&&!TQ.busy){tqStopListen();tqSay([{text:TQ.last.reply}],tqAfter)}};
+ $("tqidea").onclick=()=>{if($("tqI").hidden===false){$("tqI").hidden=true;return}tqIdea();if(TQ.last&&TQ.last.idea&&!TQ.busy){tqStopListen();tqSay([{text:TQ.last.idea}],tqAfter)}};
+ $("tqsend").onclick=()=>tqSend($("tqsay").value);
+ $("tqsay").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();tqSend($("tqsay").value)}});
+ tqModes();tqPhase("idle");tqWake(true);tqBlink();
+ tqSys("Situazione: "+TQS[t.sc].it+" · "+LV[t.lv].tag);
+ window.scrollTo(0,0);tqAsk()}
+function tqStop(){TQ.active=false;TQ.paused=false;TQ.ltok++;TQ.sayId++;clearTimeout(TQ.blinkT);clearInterval(TQ.mouthT);TQ.mouthT=null;stopRec();if(ss)ss.cancel();try{if(tts)tts.stop()}catch(e){}tqWake(false)}
+async function tqWake(on){try{if(on&&navigator.wakeLock&&!TQ.wake){TQ.wake=await navigator.wakeLock.request("screen");TQ.wake.addEventListener("release",()=>{TQ.wake=null})}
+ if(!on&&TQ.wake){const w=TQ.wake;TQ.wake=null;await w.release()}}catch(e){TQ.wake=null}}
+document.addEventListener("visibilitychange",()=>{if(!TQ.active)return;if(document.visibilityState==="visible")tqWake(true);else tqPause()});
+const tqEl=id=>document.getElementById(id);
+function tqAlive(){if(TQ.active&&!document.getElementById("tqv"))tqStop();return TQ.active}
+// Se si cambia schermata (per esempio con il «?»), l'insegnante si ferma: niente microfono acceso e schermo libero di spegnersi.
+new MutationObserver(()=>{if(TQ.active&&!document.getElementById("tqv"))tqStop()}).observe(app,{childList:true});
+
+/* volto: stato, occhi, bocca */
+function tqPhase(p){TQ.phase=p;const av=tqEl("tqav");if(!av)return;av.dataset.st=p==="pause"?"idle":p;
+ const st=tqEl("tqst");if(st)st.textContent={idle:tqSet().face==="james"?"pronto":"pronta",talk:"parla",listen:"ti ascolta…",think:"sta pensando…",pause:"in pausa"}[p];tqBig()}
+function tqHappy(on){const av=tqEl("tqav");if(!av)return;av.classList.toggle("tq-happy",on);if(!TQ.mouthT)av.dataset.v=on?"happy":"rest"}
+function tqBlink(){clearTimeout(TQ.blinkT);TQ.blinkT=setTimeout(()=>{const av=tqEl("tqav");if(!av||!TQ.active)return;av.classList.add("tq-blink");setTimeout(()=>av.classList.remove("tq-blink"),140);tqBlink()},2200+Math.random()*3300)}
+function tqVis(text){const out=[];for(const ch of String(text).toLowerCase()){
+ out.push(/[aàá]/.test(ch)?"A":/[eiyèéì]/.test(ch)?"E":/[ouwòóù]/.test(ch)?"O":/[mbp]/.test(ch)?"M":/[.,!?;:]/.test(ch)?"rest":"small")}return out}
+function tqMouth(text,rate){clearInterval(TQ.mouthT);TQ.mouthSeq=tqVis(text);TQ.mouthI=0;
+ TQ.mouthT=setInterval(()=>{const av=tqEl("tqav");if(!av)return;av.dataset.v=TQ.mouthI<TQ.mouthSeq.length?TQ.mouthSeq[TQ.mouthI++]:["small","A","E","rest"][Math.floor(Math.random()*4)]},Math.round(1000/(14*(rate||1))))}
+function tqMouthStop(){clearInterval(TQ.mouthT);TQ.mouthT=null;const av=tqEl("tqav");if(av)av.dataset.v=av.classList.contains("tq-happy")?"happy":"rest"}
+
+/* voce: Emma usa la voce femminile del corso, James quella maschile (come in «Voci uomo e donna») */
+function tqSay(parts,done){const id=++TQ.sayId;if(ss)ss.cancel();parts=parts.filter(p=>p&&p.text);let i=0;
+ const g=tqSet().face==="james"?"m":"f",d={gd:[g,g==="f"?"m":"f"]};
+ const next=()=>{if(id!==TQ.sayId||!tqAlive())return;
+  if(i>=parts.length){tqMouthStop();if(TQ.phase==="talk")tqPhase("idle");if(done)done();return}
+  const p=parts[i++],text=String(p.text),rate=p.lang==="it"?1:S.rate;tqPhase("talk");
+  let fin=false,started=false,poll=null;const stima=text.length/(12*rate)*1000+2500;
+  const end=()=>{if(fin||id!==TQ.sayId)return;fin=true;clearInterval(poll);clearTimeout(tmax);tqMouthStop();setTimeout(next,250)};
+  const tmax=setTimeout(end,stima+4000);
+  if(tts){tqMouth(text,rate);try{tts.speak([{text,voice:p.lang==="it"?"airy":cVoice(d,0),language:p.lang==="it"?"it":"en"}],{rate}).then(end,end)}catch(e){setTimeout(end,stima-2000)}return}
+  if(!ss){tqMouth(text,rate);setTimeout(end,stima-2000);return}
+  const u=new SpeechSynthesisUtterance(text);
+  if(p.lang==="it"){const v=itVoice();if(v)u.voice=v;u.lang=v?v.lang:"it-IT";u.rate=1}
+  else{if(!voices.length)loadVoices();const pk=bPick(d,0);if(pk.v)u.voice=pk.v;u.lang=pk.v?pk.v.lang:"en-GB";u.rate=rate;u.pitch=pk.p}
+  u.onstart=()=>{started=true;tqMouth(text,rate)};
+  u.onboundary=e=>{if(typeof e.charIndex==="number")TQ.mouthI=e.charIndex};
+  u.onend=end;u.onerror=end;
+  setTimeout(()=>{if(id!==TQ.sayId)return;ss.speak(u);let ferma=0;
+   // Alcuni telefoni non segnalano la fine: dopo l'inizio controllo anche se la voce si è fermata davvero.
+   poll=setInterval(()=>{if(!started)return;ferma=!ss.speaking&&!ss.pending?ferma+1:0;if(ferma>=3)end()},400)},60)};
+ next()}
+function tqStopSpeech(){TQ.sayId++;if(ss)ss.cancel();try{if(tts)tts.stop()}catch(e){}tqMouthStop();if(TQ.phase==="talk")tqPhase("idle")}
+
+/* pulsanti e modalità */
+function tqModes(){const t=tqSet(),box=tqEl("tqmodes");if(!box)return;
+ box.innerHTML=TQM.map(([k,n])=>`<button class="chip" data-md="${k}" aria-pressed="${t.mode===k}">${n}</button>`).join("");
+ box.querySelectorAll("[data-md]").forEach(b=>b.onclick=()=>tqMode(b.dataset.md));
+ tqEl("tqtype").hidden=t.mode!=="type";tqEl("tqmic").hidden=t.mode==="type";tqEl("tqlab").hidden=t.mode==="type";
+ tqEl("tqhint").textContent=t.mode==="free"?"Puoi dire: «repeat» (ripeti), «help» (aiuto), «translate» (traduci), «slower» (più piano), «stop». Alla guida: telefono nel supporto, solo voce.":TQMH[t.mode];tqBig()}
+function tqMode(k){const t=tqSet();if(t.mode===k)return;t.mode=k;save();tqStopListen();
+ if(k!=="free"){TQ.paused=false;if(TQ.phase==="pause")tqPhase("idle")}tqModes();
+ if(k==="free"&&TQ.active&&!TQ.busy&&TQ.phase!=="talk"){TQ.paused=false;TQ.sil=0;tqListenSoon()}}
+function tqBig(){const b=tqEl("tqmic");if(!b)return;const t=tqSet();let ic=MIC,lab="Tocca e parla";
+ if(TQ.retry){ic=IC.play;lab="Riprova"}
+ else if(t.mode==="free"){if(TQ.paused){ic=IC.play;lab="Riprendi"}else if(TQ.phase==="talk"){lab="Interrompi e parla"}else{ic=IC.pause;lab="Pausa"}}
+ else if(TQ.phase==="listen"){ic=IC.pause;lab="Ho finito"}
+ b.innerHTML=ic;b.classList.toggle("on",TQ.phase==="listen");b.setAttribute("aria-label",lab);const l=tqEl("tqlab");if(l)l.textContent=lab}
+function tqMicTap(){if(!TQ.active||TQ.busy)return;tqErr("");const t=tqSet();
+ if(TQ.retry){TQ.retry=false;TQ.paused=false;tqAsk();return}
+ if(t.mode==="free"){if(TQ.paused){TQ.paused=false;TQ.sil=0;if(TQ.phase!=="talk")tqListen(true);return}
+  if(TQ.phase==="talk"){tqStopSpeech();tqListen(true);return}tqPause();return}
+ if(TQ.phase==="listen"){if(SPK.rec){try{SPK.rec.stop()}catch(e){}}else if(SPK.loc)SPK.loc.stop();return}
+ tqStopSpeech();tqListen(true)}
+function tqPause(){TQ.paused=true;tqStopListen();tqStopSpeech();tqPhase("pause")}
+function tqErr(msg,retry){const box=tqEl("tqE");if(!box)return;box.textContent=msg||"";
+ if(msg&&retry){const b=document.createElement("button");b.className="chip";b.style.cssText="display:block;margin:8px auto 0";b.textContent="Riprova";
+  b.onclick=()=>{if(TQ.busy)return;TQ.retry=false;TQ.paused=false;tqErr("");tqAsk()};box.appendChild(b)}}
+
+/* testo completo (pulsante «Testo») */
+function tqSys(text){const c=tqEl("tqchat");if(!c)return;const el=document.createElement("div");el.className="tq-sys";el.textContent=text;c.appendChild(el)}
+const tqOk=(j,me)=>j.fix==="OK"||(j.fix&&me&&tqNorm(j.fix)===tqNorm(me.content));
+function tqFixHtml(el,me,j){el.innerHTML="";el.className=el.id?"tq-fix":"tq-cfix";if(!me)return;
+ if(tqOk(j,me)){el.classList.add("ok");el.textContent="✓ Giusto!";return}
+ if(!j.fix)return;el.classList.add("bad");el.append("Meglio: ");const b=document.createElement("b");b.textContent=j.fix;el.appendChild(b);
+ if(j.note){el.appendChild(document.createElement("br"));const w=document.createElement("span");w.className="tq-why";w.textContent=j.note;el.appendChild(w)}}
+
+/* risposta dell'insegnante */
+const TQERR={limite:"L'insegnante ha finito le risposte gratuite di oggi. Riprende dopo l'1 di notte (le 2 con l'ora legale).",pagamento:"Il modello di AI ora su Cloudflare è a pagamento: bisogna cambiarlo nel programma.",occupato:"I server di Cloudflare sono occupati. Riprova tra qualche secondo.",origine:"L'insegnante non accetta richieste da questo sito.",binding:"Manca il collegamento con l'AI su Cloudflare (binding AI).",rete:"Non riesco a raggiungere l'insegnante. Controlla la connessione.",json:"Risposta non valida dall'insegnante."};
+async function tqAsk(){const t=tqSet();TQ.busy=true;tqPhase("think");tqErr("");tqEl("tqI").hidden=true;tqHappy(false);
+ const body={model:"gemma",level:LV[t.lv].tag,scene:TQS[t.sc].en+" Your name is "+tqName()+".",
+  history:TQ.conv.slice(-12).map(m=>({role:m.role,content:String(m.role==="assistant"?m.reply:m.content).slice(0,450)}))};
+ const t0=performance.now();let r=null,j;
+ try{const url=await tqUrl();if(!url)throw new Error("url");
+  r=await fetch(url+"/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});j=await r.json().catch(()=>({error:"json"}))}
+ catch(e){j={error:"rete"}}
+ TQ.busy=false;if(!tqAlive())return;
+ if(!r||!r.ok||j.error||!j.reply){const code=j.error||"json";
+  tqErr((TQERR[code]||"Qualcosa non ha funzionato.")+(j.detail?" ("+j.detail+")":TQERR[code]?"":" (codice: "+code+")"),true);
+  tqSys("Errore: "+(TQERR[code]||code));TQ.retry=true;TQ.paused=true;tqPhase("pause");
+  // A voce, per chi non guarda lo schermo (per esempio alla guida).
+  if(t.mode!=="type")tqSay([{text:code==="limite"?"Per oggi ho finito le risposte gratuite. Riprendiamo domani!":"Scusa, c'è un problema. Tocca il pulsante per riprovare.",lang:"it"}],()=>tqPhase("pause"));
+  return}
+ TQ.retry=false;t.n=(t.n||0)+1;save();
+ const me=TQ.conv.length&&TQ.conv[TQ.conv.length-1].role==="user"?TQ.conv[TQ.conv.length-1]:null;
+ const c=tqEl("tqchat");
+ if(me){tqFixHtml(tqEl("tqFix"),me,j);const f=document.createElement("div");tqFixHtml(f,me,j);if(f.textContent)me.el.after(f)}
+ const el=document.createElement("div");el.className="tq-bb l";el.innerHTML=`${esc(j.reply)}${j.it?`<span class="tq-cit">${esc(j.it)}</span>`:""}`;c.appendChild(el);
+ TQ.conv.push({role:"assistant",reply:j.reply});TQ.last=j;
+ tqEl("tqT").textContent=j.reply;const it=tqEl("tqIT");it.textContent=j.it||"";it.hidden=!t.allit||!j.it;
+ const ok=me&&tqOk(j,me);tqHappy(!!ok);tqPhase("idle");
+ const parts=[];if(me&&!ok&&j.fix&&t.sayfix)parts.push({text:"We say: "+j.fix});parts.push({text:j.reply});
+ tqSay(parts,tqAfter)}
+function tqAfter(){tqHappy(false);if(!tqAlive())return;const t=tqSet();
+ if(t.mode==="free"&&!TQ.paused)tqListenSoon();else tqPhase(TQ.paused&&t.mode==="free"?"pause":"idle")}
+function tqSend(text){text=String(text||"").trim().slice(0,400);if(!text||TQ.busy||!TQ.active)return;
+ tqStopSpeech();tqEl("tqsay").value="";tqEl("tqH").textContent="";
+ // Se la frase precedente è rimasta senza risposta (errore), non la rimando.
+ const prima=TQ.conv[TQ.conv.length-1];if(prima&&prima.role==="user"){TQ.conv.pop();prima.el.classList.add("lost")}
+ TQ.retry=false;tqErr("");
+ const el=document.createElement("div");el.className="tq-bb r";el.textContent=text;tqEl("tqchat").appendChild(el);
+ TQ.conv.push({role:"user",content:text,el});
+ tqEl("tqMe").textContent="Tu: «"+text+"»";const f=tqEl("tqFix");f.textContent="";f.className="tq-fix";
+ tqAsk()}
+
+/* comandi a voce (in inglese, detti da soli) */
+const TQCMD=[[/^(please )?(repeat|repeat it|say it again|say that again|again|sorry|pardon|what)( please)?$/,"repeat"],
+ [/^(help|help me|hint|idea|i don'?t know|i do not know)( please)?$/,"help"],
+ [/^(translate|translate it|translation|in italian|italian|what does it mean)( please)?$/,"translate"],
+ [/^(slower|slowly|more slowly|speak slowly|speak more slowly|slow down)( please)?$/,"slower"],
+ [/^(stop|pause|stop listening|wait)( please)?$/,"stop"]];
+function tqCmd(text){const n=tqNorm(text);for(const[re,c]of TQCMD)if(re.test(n))return c;return""}
+function tqDoCmd(c){tqEl("tqH").textContent="";const L=TQ.last;
+ if(c==="stop"){tqSay([{text:"OK, I'll wait for you."}],()=>tqPause());return}
+ if(!L){tqListenSoon();return}
+ if(c==="repeat")tqSay([{text:L.reply}],tqAfter);
+ else if(c==="slower"){S.rate=0.8;save();tqSay([{text:L.reply}],tqAfter)}
+ else if(c==="help"){tqIdea();tqSay([{text:L.idea?"You could say: "+L.idea:"Take your time."}],tqAfter)}
+ else if(c==="translate"){if(L.it){tqEl("tqIT").hidden=false;tqSay([{text:L.it,lang:"it"}],tqAfter)}else tqAfter()}}
+function tqIdea(){const box=tqEl("tqI"),L=TQ.last;box.innerHTML="";
+ if(!L||!L.idea){box.textContent="Nessun suggerimento per ora.";box.hidden=false;return}
+ box.append("Potresti dire: «");const b=document.createElement("b");b.textContent=L.idea;box.appendChild(b);box.append("»");
+ if(tqSet().mode==="type"){const u=document.createElement("button");u.className="chip";u.style.marginLeft="8px";u.textContent="Usa";u.onclick=()=>{tqEl("tqsay").value=L.idea;box.hidden=true;tqEl("tqsay").focus()};box.appendChild(u)}
+ box.hidden=false}
+
+/* microfono: riconoscimento del telefono oppure quello interno (come in «Parla tu») */
+function tqListenSoon(){clearTimeout(TQ.lsoon);TQ.lsoon=setTimeout(()=>{if(tqAlive()&&!TQ.busy&&TQ.phase!=="talk"&&!TQ.paused)tqListen(false)},350)}
+function tqStopListen(){clearTimeout(TQ.lsoon);TQ.ltok++;stopRec();if(TQ.phase==="listen")tqPhase(TQ.paused?"pause":"idle")}
+function tqHeard(text){if(!tqAlive())return;tqEl("tqH").textContent="";TQ.sil=0;tqErr("");tqPhase("idle");const c=tqCmd(text);if(c)tqDoCmd(c);else tqSend(text)}
+function tqMicFail(msg,code){tqErr(msg+(code?" (codice: "+code+")":""));TQ.paused=true;tqPhase("pause")}
+function tqListen(aMano,langTry){if(!tqAlive()||SPK.rec||SPK.loc)return;
+ if(S.srEng==="local"||(!SRec&&canLocal())){tqListenLocal(aMano);return}
+ if(!SRec){tqMicFail("Su questo telefono il riconoscimento vocale non c'è: usa «Scrivo».");return}
+ if(ss&&ss.speaking)tqStopSpeech();
+ const my=++TQ.ltok;let r;try{r=new SRec()}catch(e){tqMicFail("Il microfono non si è avviato.","create");return}
+ const lang=langTry||S.srLang||"en-GB";SPK.rec=r;r.lang=lang;r.interimResults=true;r.maxAlternatives=1;r.continuous=false;
+ let fin="",live="",err="",started=false;const on=()=>{if(started)return;started=true;if(my===TQ.ltok)tqPhase("listen")};
+ r.onstart=on;r.onaudiostart=on;
+ r.onresult=e=>{on();fin="";live="";for(let q=0;q<e.results.length;q++){const x=e.results[q];if(x.isFinal)fin+=x[0].transcript+" ";else live+=x[0].transcript}
+  const h=tqEl("tqH");if(h&&my===TQ.ltok)h.textContent="«"+(fin+live).trim()+"»"};
+ r.onerror=e=>{err=e.error||"x"};
+ r.onend=()=>{if(SPK.rec!==r||my!==TQ.ltok)return;SPK.rec=null;if(!tqAlive())return;const said=(fin||live).trim();
+  if(said){tqHeard(said);return}
+  tqEl("tqH").textContent="";
+  if(err==="language-not-supported"&&lang!=="en-US"){S.srLang="en-US";save();tqListen(aMano,"en-US");return}
+  // Alcuni telefoni (per esempio iPhone) fanno partire il microfono solo con un tocco.
+  if(err==="not-allowed"&&!aMano){tqMicFail("Tocca il pulsante del microfono per parlare.");return}
+  if(err==="not-allowed"){tqMicFail("Il microfono è bloccato per questo sito. Le istruzioni sono nella guida («?» nella pagina iniziale), alla voce «Il microfono non funziona?».","not-allowed");return}
+  if(err==="service-not-allowed"||(err==="network"&&canLocal())){if(canLocal()){S.srEng="local";save();tqEl("tqH").textContent="Il servizio vocale di Google non è disponibile: passo al riconoscimento vocale interno.";setTimeout(()=>{if(TQ.active)tqListenLocal(aMano)},900);return}
+   tqMicFail("Il servizio di riconoscimento vocale del telefono non risponde. Usa «Scrivo».",err);return}
+  if(err==="network"){tqMicFail("Serve la connessione a internet per riconoscere la voce.",err);return}
+  if(err==="audio-capture"){tqMicFail("Il microfono è usato da un'altra app (chiamata, registratore). Chiudila e riprova.",err);return}
+  tqSilence()};
+ try{r.start()}catch(e){SPK.rec=null;tqMicFail("Il microfono non si è avviato. Tocca il pulsante.","start");return}
+ setTimeout(()=>{if(!started&&SPK.rec===r&&my===TQ.ltok){SPK.rec=null;try{r.abort()}catch(e){}tqMicFail("Il microfono non risponde. Tocca il pulsante per riprovare.","nessuna risposta")}},8000)}
+async function tqListenLocal(aMano){const my=++TQ.ltok,h=tqEl("tqH");
+ if(!LASR.p){h.textContent="Preparo il riconoscimento vocale interno… 0% (solo la prima volta: circa 60 MB, meglio con il Wi-Fi)";
+  LASR.prog=p=>{const x=tqEl("tqH");if(x&&my===TQ.ltok)x.textContent="Preparo il riconoscimento vocale interno… "+p+"% (solo la prima volta: circa 60 MB, meglio con il Wi-Fi)"};
+  try{await loadLocal()}catch(e){if(my===TQ.ltok)tqMicFail("Non riesco a scaricare il riconoscimento vocale interno: serve internet. Su una rete aziendale potrebbe essere bloccato.","download");return}
+  if(my!==TQ.ltok||!tqAlive())return;h.textContent=""}
+ let rec;try{rec=await recordLocal(()=>{if(my!==TQ.ltok){stopRec();return}tqPhase("listen")})}
+ catch(e){SPK.loc=null;if(my!==TQ.ltok||!tqAlive())return;const n=e&&e.name||"";
+  if(n==="NotAllowedError"&&!aMano){tqMicFail("Tocca il pulsante del microfono per parlare.");return}
+  tqMicFail(n==="NotAllowedError"||n==="SecurityError"?"Il microfono è bloccato per questo sito. Le istruzioni sono nella guida, alla voce «Il microfono non funziona?».":n==="NotFoundError"?"Il telefono non trova il microfono.":n==="NotReadableError"?"Il microfono è usato da un'altra app. Chiudila e riprova.":"Il microfono non si è avviato.",n||"mic");return}
+ SPK.loc=null;if(my!==TQ.ltok||!tqAlive())return;
+ if(!rec.speech){tqSilence();return}
+ tqPhase("think");tqEl("tqH").textContent="Sto capendo cosa hai detto…";let txt="";
+ try{const out=await LASR.p(rec.audio);txt=((out&&out.text)||"").replace(/\[[^\]]*\]|\([^)]*\)/g," ").replace(/\s+/g," ").trim()}
+ catch(e){if(my===TQ.ltok)tqMicFail("Non sono riuscito a capire la registrazione.","asr");return}
+ if(my!==TQ.ltok||!tqAlive())return;tqEl("tqH").textContent="";
+ if(!txt){tqPhase("idle");tqSilence();return}tqHeard(txt)}
+function tqSilence(){if(!tqAlive())return;const t=tqSet();
+ if(t.mode!=="free"||TQ.paused){tqPhase(TQ.paused&&t.mode==="free"?"pause":"idle");if(t.mode==="ptt")tqEl("tqH").textContent="Non ho sentito nulla. Tocca il microfono e parla.";return}
+ TQ.sil++;const L=TQ.last;
+ if(TQ.sil===1)tqListenSoon();
+ else if(TQ.sil===2){tqIdea();tqSay([{text:L&&L.idea?"Take your time. You could say: "+L.idea:"Take your time."}],tqAfter)}
+ else tqSay([{text:"I'll wait for you. Tap the button when you're ready."}],()=>tqPause())}
+
 
 /* ---------- views ---------- */
 let CH=false;
@@ -2561,16 +2912,16 @@ function home(){stopAudio();SPK.tok++;stopRec();if(!T.on){const o=document.getEl
  <button class="lt" id="gotrip" style="--tc:${LV[1].c}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6 6 0 0 1 12 0c0 3.5-3 4.5-3 7.5a3 3 0 0 1-5.5 1.7"/><path d="M9 9a3 3 0 0 1 6 0c0 1.5-1.5 2-1.5 3.5"/></svg></span><b>Ascolta e capisci</b><span>Il viaggio nelle 6 città: dialoghi con sottotitoli, traduzione e domande.</span><em>${n}/${D.length} timbri</em></button>
  <button class="lt" id="gosp" style="--tc:${LV[4].c}"><span class="ic">${MIC}</span><b>Parla tu</b><span>Fai uno dei personaggi: tu parli, il telefono ti ascolta e ti corregge.</span><em>${spDone()}/${D.length} dialoghi superati</em></button>
  <button class="lt" id="gorev" style="--tc:${LV[5].c}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v10"/></svg></span><b>Ripasso parole</b><span>Le parole delle lezioni tornano nei giorni giusti per non dimenticarle.</span><em>${hasDeck?(nDue?nDue+" da ripassare oggi":"Tutto ripassato oggi"):"Dopo la prima lezione"}</em></button>
- <button class="lt" id="gohf" style="--tc:${LV[3].c}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg></span><b>Mani libere</b><span>I dialoghi scorrono da soli, con pause per ripetere. Ideale in macchina.</span><em>Solo ascolto</em></button>
+ <button class="lt" id="gotch" style="--tc:${LV[3].c}"><span class="ic">${TQIC.chat}</span><b>Conversazione</b><span>Parli con un'insegnante virtuale: ti risponde e ti corregge. Anche a mani libere, in macchina.</span><em>${tqSet().n?tqSet().n+" risposte dell'insegnante":"Nuovo"}</em></button>
  </div>
- <details class="note" style="padding:4px 16px;margin-top:20px"><summary>Come funziona</summary><p style="margin:0 0 12px"><b>Ascolta e capisci</b> è il corso principale: ogni livello è una città (Dublino, Londra, Edimburgo, New York, Sydney, Toronto). Ascolti il dialogo con i sottotitoli; se una frase non è chiara, toccala o metti in pausa e compare l'italiano. Poi rispondi a 6 domande: con almeno 5 giuste ricevi il timbro e si apre la lezione successiva. Dopo ogni lezione c'è un indovinello facoltativo, e ogni 5 timbri si sblocca un indizio del caso della città.</p><p style="margin:0 0 12px"><b>Parla tu</b> è un percorso a parte, con gli stessi dialoghi: si può seguire insieme all'ascolto oppure da solo. <b>Ripasso parole</b> e <b>Mani libere</b> si usano quando vuoi.</p><p style="margin:0 0 12px"><b>Nessuna fretta.</b> Non ci sono scadenze né giorni di fila da rispettare: riprendi quando vuoi, dal punto in cui eri rimasto. Per tutti i dettagli tocca il «?» in alto.</p></details>
+ <details class="note" style="padding:4px 16px;margin-top:20px"><summary>Come funziona</summary><p style="margin:0 0 12px"><b>Ascolta e capisci</b> è il corso principale: ogni livello è una città (Dublino, Londra, Edimburgo, New York, Sydney, Toronto). Ascolti il dialogo con i sottotitoli; se una frase non è chiara, toccala o metti in pausa e compare l'italiano. Poi rispondi a 6 domande: con almeno 5 giuste ricevi il timbro e si apre la lezione successiva. Dopo ogni lezione c'è un indovinello facoltativo, e ogni 5 timbri si sblocca un indizio del caso della città.</p><p style="margin:0 0 12px"><b>Parla tu</b> è un percorso a parte, con gli stessi dialoghi: si può seguire insieme all'ascolto oppure da solo. <b>Ripasso parole</b> e <b>Conversazione</b> si usano quando vuoi.</p><p style="margin:0 0 12px"><b>Nessuna fretta.</b> Non ci sono scadenze né giorni di fila da rispettare: riprendi quando vuoi, dal punto in cui eri rimasto. Per tutti i dettagli tocca il «?» in alto.</p></details>
  <div class="note"><b>Come i bambini</b>Si impara a capire una lingua ascoltandola tanto, prima ancora di studiarne le regole. Qui ascolti, leggi e capisci, poco alla volta. Se sei in macchina e guidi, ascolta soltanto: non guardare lo schermo.</div>
  <p class="foot">Gratuito, senza pubblicità e senza registrazione. Le voci sono quelle di sintesi vocale del telefono: la pronuncia dipende dal dispositivo. I livelli sono indicativi e gli attestati non sono certificazioni ufficiali.${/claude/i.test(location.hostname)?"":' <a href="privacy.html" style="color:inherit">Privacy</a>'}<br>
  <button class="link" id="vlink">Voci uomo e donna</button> · <button class="link" id="xfer">Trasferisci i progressi</button> · <button class="link" id="free">${S.free?"Blocca di nuovo le lezioni in sequenza":"Sblocca tutte le lezioni"}</button></p></main>`;
  app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const i=+b.dataset.go;if(open(i))lesson(i)});
  document.getElementById("gopp").onclick=passport;document.getElementById("installapp").onclick=()=>window.eotmInstall&&window.eotmInstall();document.getElementById("shareapp").onclick=()=>window.eotmShare&&window.eotmShare();document.getElementById("helpb").onclick=()=>helpView(home);
  document.getElementById("gotrip").onclick=()=>journey();document.getElementById("gosp").onclick=()=>speakHome();
- document.getElementById("gorev").onclick=review;document.getElementById("gohf").onclick=handsFree;
+ document.getElementById("gorev").onclick=review;document.getElementById("gotch").onclick=()=>teacherHome();
  document.getElementById("free").onclick=()=>{S.free=!S.free;save();home()};
  document.getElementById("vlink").onclick=voicesView;document.getElementById("xfer").onclick=xferView;const gv=document.getElementById("gov");if(gv)gv.onclick=voicesView;
  warnAudio();window.scrollTo(0,0)}
@@ -2917,19 +3268,20 @@ function helpView(back){stopAudio();endTour();const c="#1c2230";
  <main class="wrap"><p class="kick" style="margin-top:20px">Guida</p><h1 class="ltitle" style="margin-top:0">Come funziona</h1>
  <p class="sit">Tutto quello che serve sapere, in poche righe. Puoi anche rivedere il tour guidato con la voce.</p>
  <button class="cta" id="rt" style="background:var(--c);color:#fff">Rivedi il tour guidato</button>
- ${sec(1,"Impara ora!",`<p>Dalla pagina iniziale scegli come allenarti, con quattro pulsanti:</p><ul><li><b>Ascolta e capisci</b>: il viaggio nelle 6 città, il corso principale.</li><li><b>Parla tu</b>: gli stessi dialoghi, ma parli tu e il telefono ti corregge.</li><li><b>Ripasso parole</b>: le parole delle lezioni, nei giorni giusti.</li><li><b>Mani libere</b>: i dialoghi scorrono da soli.</li></ul><p>Il pulsante «Continua» in alto ti porta sempre alla lezione da cui riprendere.</p>`)}
+ ${sec(1,"Impara ora!",`<p>Dalla pagina iniziale scegli come allenarti, con quattro pulsanti:</p><ul><li><b>Ascolta e capisci</b>: il viaggio nelle 6 città, il corso principale.</li><li><b>Parla tu</b>: gli stessi dialoghi, ma parli tu e il telefono ti corregge.</li><li><b>Ripasso parole</b>: le parole delle lezioni, nei giorni giusti.</li><li><b>Conversazione</b>: parli con un'insegnante virtuale che ti risponde e ti corregge, anche a mani libere.</li></ul><p>Il pulsante «Continua» in alto ti porta sempre alla lezione da cui riprendere.</p>`)}
  ${sec(2,"Il viaggio",`<p>«Ascolta e capisci» è un viaggio in sei città, una per livello:</p><ul>${LV.map(L=>`<li><b style="color:${L.c}">${L.cityIt}</b> · ${L.tag}</li>`).join("")}</ul><p>Ogni città ha 30 lezioni, dalla più facile alla più difficile. La prima lezione di ogni città è sempre aperta: puoi partire dal livello che ti sembra giusto.</p>`)}
  ${sec(3,"Ascoltare il dialogo",`<p>Ogni lezione è un dialogo breve. Tocca il tasto rotondo per ascoltarlo e toccalo di nuovo per mettere in pausa. Puoi riascoltarlo quante volte vuoi.</p><ul><li><b>Lento, Normale, Veloce</b>: la velocità delle voci.</li><li><b>Nascondi sottotitoli</b>: per allenare l'orecchio.</li><li><b>Sfida senza testo</b>: ascolti senza sottotitoli e poi rispondi.</li></ul><p>In macchina, se guidi, ascolta soltanto: non guardare lo schermo.</p>`)}
  ${sec(4,"L'italiano quando serve",`<p>Se una frase non è chiara, <b>toccala</b>: sotto compare la traduzione. Anche quando <b>metti in pausa</b> compare l'italiano della frase in corso.</p><div class="mini"><span class="tx">I visited my grandparents on Saturday.</span><span class="itx">Sabato sono andata a trovare i miei nonni.</span></div><p>Il pulsante con l'altoparlante, a destra di ogni frase, la fa riascoltare da sola. «Italiano per tutte le frasi» mostra la traduzione di tutto il dialogo. Consiglio: prima prova a capire senza.</p>`)}
  ${sec(5,"Le domande",`<p>Dopo l'ascolto rispondi a <b>6 domande</b>. Con almeno <b>5 risposte giuste</b> la lezione è superata e si apre quella successiva. Dopo ogni risposta leggi una breve spiegazione in italiano. Durante le domande puoi riascoltare il dialogo, ma l'italiano resta nascosto. Puoi rifare le domande quando vuoi.</p>`)}
- ${sec(6,"Esercizi, ripasso, mani libere",`<ul><li><b>Esercizi della lezione</b>: 10 esercizi di 8 tipi diversi (riordinare, completare, abbinare, scrivere una parola…). Tutti senza parlare, quindi vanno bene anche in treno. Cambiano ogni volta.</li><li><b>Ripasso parole</b>: le parole delle lezioni tornano dopo 1, 2, 4, 8 e 16 giorni, per non dimenticarle.</li><li><b>Mani libere</b>: i dialoghi scorrono da soli, uno dopo l'altro, con una pausa per ripetere. Ideale in macchina.</li></ul>`)}
+ ${sec(6,"Esercizi e ripasso",`<ul><li><b>Esercizi della lezione</b>: 10 esercizi di 8 tipi diversi (riordinare, completare, abbinare, scrivere una parola…). Tutti senza parlare, quindi vanno bene anche in treno. Cambiano ogni volta.</li><li><b>Ripasso parole</b>: le parole delle lezioni tornano dopo 1, 2, 4, 8 e 16 giorni, per non dimenticarle.</li></ul>`)}
  ${sec(7,"Timbri, passaporto e attestato",`<div class="stamp" style="--c:${LV[0].c};width:96px;height:96px;margin:6px 0 10px"><small>Dublin</small><b style="font-size:22px">A1</b><small>Lesson 1</small></div><p>Ogni lezione superata ti dà un <b>timbro</b> sul passaporto. Nel <b>passaporto</b> vedi i timbri di ogni città, i punti, i casi e gli attestati. Con tutti i 30 timbri di una città ricevi l'<b>attestato</b> con il tuo nome, da salvare con uno screenshot o in PDF. È un attestato del corso, non una certificazione ufficiale.</p>`)}
  ${sec(8,"Indovinelli e caso giallo",`<p>Dopo ogni lezione superata c'è un <b>indovinello</b> in inglese, facoltativo, con la spiegazione in italiano. Hai un solo tentativo.</p><p>Ogni città ha un <b>caso giallo</b>. Ogni 5 lezioni superate si sblocca un indizio, fino a 6. Quando hai superato tutte le 30 lezioni, lo risolvi con un test di 4 domande: con almeno 3 giuste il caso è chiuso.</p>`)}
  ${sec(9,"I punti",`<table class="ptab"><tr><td>Risposta giusta alle domande</td><td>10</td></tr><tr><td>Esercizio giusto</td><td>5</td></tr><tr><td>Lezione superata al primo tentativo</td><td>+20</td></tr><tr><td>Indovinello risolto</td><td>15</td></tr><tr><td>Risposta giusta al test del caso</td><td>25</td></tr><tr><td>Dialogo superato in «Parla tu»</td><td>20</td></tr></table><p>Contano sempre i risultati migliori: rifare una lezione non toglie mai punti. Non ci sono scadenze né giorni di fila da rispettare.</p>`)}
  ${sec(10,"Voci uomo e donna",`<p>Le voci sono quelle di sintesi vocale del telefono. Da «Voci uomo e donna» (in fondo alla pagina iniziale o in ogni lezione) ascolti le voci disponibili e indichi quali sono di donna e quali di uomo: così ogni personaggio avrà la voce giusta.</p>`)}
  ${sec(11,"Parla tu",`<p>Un percorso a parte, con gli stessi 180 dialoghi del viaggio: puoi seguirlo insieme all'ascolto oppure fare tutto il corso così. Scegli un dialogo e un personaggio: l'app dice le battute dell'altro e, quando tocca a te, premi il microfono e dici la tua frase. Il telefono colora le parole: <b style="color:var(--ok)">verdi</b> quelle capite, <b style="color:var(--bad)">rosse</b> quelle da migliorare. Con «Ascolta come si dice» senti la pronuncia giusta e riprovi.</p><p>Un dialogo è superato con almeno il 70% di parole capite (le frasi saltate contano zero): vale 20 punti e apre il successivo. Puoi anche nascondere la frase inglese e partire solo dall'italiano. Funziona con Chrome su Android e con Safari su iPhone. Se il riconoscimento vocale di Google non è disponibile, come capita spesso sui telefoni aziendali, il corso usa da solo un riconoscimento vocale interno al telefono: la prima volta lo scarica (circa 60 MB, meglio con il Wi-Fi), poi funziona anche senza internet. Usalo dove puoi parlare ad alta voce, non mentre guidi.</p>`)}
- ${sec(12,"Il microfono non funziona?",micHelp())}
- ${sec(13,"I tuoi progressi",`<p>I progressi restano salvati sul telefono. Quando riapri il corso, riparti dall'ultima lezione che stavi facendo. In fondo alla pagina iniziale trovi «Trasferisci i progressi», per portarli su un altro telefono, e «Sblocca tutte le lezioni», se vuoi saltare avanti.</p>`)}
+ ${sec(12,"Conversazione con l'insegnante",`<p>Nella <b>Conversazione</b> parli in inglese con Emma o James, un'insegnante virtuale. Scegli il livello e la situazione (al bar, in albergo, a un colloquio di lavoro…), poi rispondi: l'insegnante ti risponde, corregge la tua frase e ti spiega l'errore in italiano. Se non sai come dire una cosa, dilla o scrivila in italiano: ti dirà come si dice. Tocca la frase dell'insegnante per vedere l'italiano.</p><ul><li><b>Mani libere</b>: non tocchi niente. L'insegnante parla, poi ti ascolta, e così via. Ideale in macchina, con il telefono nel supporto: alla guida usa solo la voce.</li><li><b>Premo e parlo</b>: tocchi il microfono ogni volta che vuoi parlare.</li><li><b>Scrivo</b>: scrivi invece di parlare, per esempio in treno.</li></ul><p>Comandi a voce, in inglese: «repeat» ripete l'ultima frase, «help» ti suggerisce cosa dire, «translate» la dice in italiano, «slower» la ripete più piano, «stop» mette in pausa.</p><p>Le frasi vengono inviate ai server di Cloudflare per preparare la risposta: Cloudflare dichiara di non usarle per addestrare l'intelligenza artificiale e di non conservarle. Non dire dati personali. Serve internet. Le risposte gratuite sono limitate ogni giorno per tutti gli utenti insieme: se finiscono, l'insegnante riprende il giorno dopo.</p>`)}
+ ${sec(13,"Il microfono non funziona?",micHelp())}
+ ${sec(14,"I tuoi progressi",`<p>I progressi restano salvati sul telefono. Quando riapri il corso, riparti dall'ultima lezione che stavi facendo. In fondo alla pagina iniziale trovi «Trasferisci i progressi», per portarli su un altro telefono, e «Sblocca tutte le lezioni», se vuoi saltare avanti.</p>`)}
  </main></div>`;
  document.getElementById("bk").onclick=back||home;document.getElementById("rt").onclick=()=>startTour();window.scrollTo(0,0)}
 
@@ -2937,7 +3289,7 @@ const T={i:0,on:false,voice:true,tok:0};
 const TOUR=[
  {v:"home",t:"Benvenuto in English on the Move! In un minuto ti mostro come funziona. Puoi saltare il tour quando vuoi."},
  {v:"home",q:'.hero .cta[data-go]',t:"Questo pulsante ti porta sempre alla lezione da cui riprendere. Ogni volta che riapri il corso, riparti da qui."},
- {v:"home",q:'.learn',t:"Qui scegli come allenarti: ascoltare i dialoghi, parlare tu, ripassare le parole, oppure ascoltare a mani libere."},
+ {v:"home",q:'.learn',t:"Qui scegli come allenarti: ascoltare i dialoghi, parlare tu, ripassare le parole, oppure fare una conversazione con l'insegnante."},
  {v:"trip",q:'.lvl.cur .cityh',t:"Ascolta e capisci è il corso principale: un viaggio in sei città, dal livello A1 al C1. Ogni città ha trenta lezioni, dalla più facile alla più difficile."},
  {v:"trip",q:'.lvl.cur [data-case]',t:"Ogni cinque lezioni superate si sblocca un indizio del caso giallo della città. Alla fine del livello lo risolvi con un piccolo test."},
  {v:"lesson",q:'#pbtn',t:"Ecco una lezione. Tocca questo tasto per ascoltare il dialogo. Toccalo di nuovo per mettere in pausa."},
@@ -2946,6 +3298,7 @@ const TOUR=[
  {v:"lesson",q:'.player .chips',t:"Qui scegli la velocità delle voci. Puoi anche nascondere i sottotitoli, per allenare l'orecchio."},
  {v:"lesson",q:'#goq',t:"Quando sei pronto, rispondi a sei domande. Con almeno cinque giuste ricevi il timbro sul passaporto e si apre la lezione successiva. Poi trovi un indovinello facoltativo e gli esercizi."},
  {v:"home",q:'#gosp',t:"In Parla tu trovi gli stessi dialoghi, ma questa volta parli tu: il telefono ti ascolta e ti mostra le parole da migliorare. È un percorso a parte, con i suoi progressi."},
+ {v:"home",q:'#gotch',t:"In Conversazione parli con un'insegnante virtuale: ti risponde e ti corregge, spiegando gli errori in italiano. Con Mani libere non devi toccare niente: ideale in macchina."},
  {v:"home",q:'#gopp',t:"Qui apri il passaporto: timbri, punti, casi gialli e attestati di ogni città."},
  {v:"home",q:'#helpb',t:"Se hai un dubbio, tocca il punto interrogativo: trovi la guida completa e puoi rivedere questo tour. Buon viaggio!"}];
 function itVoices(){if(!ss)return[];const sc=v=>{const id=(v.name+" "+(v.voiceURI||"")).toLowerCase();let k=0;

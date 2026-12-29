@@ -25,9 +25,14 @@ Non serve scaricare file APK e non vengono chieste password o carte.
 - Domande di comprensione ed esercizi
 - «Parla tu»: pratica parlata con microfono e correzione
 - Ripasso parole con ripetizione dilazionata
-- Modalità mani libere per ascoltare in macchina
+- «Conversazione»: un'insegnante virtuale (AI) che risponde e corregge, anche a mani libere
 - Passaporto con timbri, caso da risolvere e attestato per livello
 - Funzionamento offline dopo la prima apertura
+
+## Insegnante virtuale
+
+La «Conversazione» usa un programma su Cloudflare Workers AI.
+Il suo indirizzo (quello che finisce con `.workers.dev`) va scritto, da solo, nel file `insegnante.txt`.
 
 ## Privacy
 
