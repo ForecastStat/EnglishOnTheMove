@@ -34,6 +34,7 @@ details[open].card summary{margin-bottom:8px}
 label.t{display:block;font-family:Archivo,sans-serif;font-weight:600;font-size:14px;color:var(--mute);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.05em}
 input[type=url],input[type=text],select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .row{display:flex;gap:8px;align-items:center}
+.row select{flex:1;min-width:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;cursor:pointer;line-height:1.2;text-align:left}
 .chip small{display:block;color:var(--mute);font-size:13px}
@@ -104,6 +105,10 @@ button:disabled{opacity:.45;cursor:default}
   <label class="t">Modello di AI</label><div class="chips" id="models"></div>
   <label class="t">Livello</label><div class="chips" id="levels"></div>
   <label class="t" for="scene">Situazione</label><select id="scene"></select>
+  <label class="t" for="vsel">Voce dell'insegnante</label>
+  <div class="row"><select id="vsel"></select><button class="btn ghost" id="vtry">Ascolta</button></div>
+  <div class="chips" id="rates" style="margin-top:8px"></div>
+  <p class="small" id="vhint"></p>
   <label class="chk"><input type="checkbox" id="voice"> Leggi ad alta voce le risposte</label>
   <label class="chk"><input type="checkbox" id="allit"> Mostra subito l'italiano</label>
   <button class="btn cta" id="start">Inizia la conversazione</button>
@@ -154,7 +159,7 @@ const SCENE = [
 ];
 const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
 
-let S = { url: "", model: "gemma", level: "A2", scene: 0, voice: true, allit: false, srLang: "", stats: {}, day: "", dayN: 0, dayNeu: 0 };
+let S = { url: "", model: "gemma", level: "A2", scene: 0, voice: true, allit: false, srLang: "", stats: {}, day: "", dayN: 0, dayNeu: 0, voiceId: "", rate: null };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const $ = id => document.getElementById(id);
@@ -248,22 +253,76 @@ function addStat(k, ms, neu) {
 
 /* ---------- voce ---------- */
 const ss = window.speechSynthesis || null;
+// Le scelte fatte nel corso ("Voci uomo e donna" e velocità) valgono anche qui.
+const CORSO = (() => { try { return JSON.parse(localStorage.getItem("eotm-v1") || "{}") || {}; } catch (e) { return {}; } })();
+if (S.rate == null) S.rate = typeof CORSO.rate === "number" && CORSO.rate < 1 ? 0.85 : 1;
+const SAMPLE = "Hi! I'm your English teacher. It's lovely to meet you!";
+const LANGN = { "en-GB": "Regno Unito", "en-US": "Stati Uniti", "en-AU": "Australia", "en-IN": "India", "en-IE": "Irlanda", "en-ZA": "Sudafrica", "en-CA": "Canada", "en-NZ": "Nuova Zelanda", "en-NG": "Nigeria" };
+const RF = /female|woman|samantha|karen|moira|serena|tessa|fiona|victoria|zira|susan|hazel|libby|sonia|jenny|aria|ava|kate|emma|amy|maisie|-x-(sfg|tpf|gba|gbc|gbg)/i;
+const RM = /\bmale|daniel|arthur|\balex\b|oliver|david|george|ryan|guy|thomas|andrew|brian|-x-(iom|iob|tpc|tpd|gbb|gbd|rjs)/i;
+const BUFFE = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|kathy|fred\b|deranged|hysterical|eddy|\bflo\b|grandma|grandpa|\breed\b|rocko|sandy|shelley/i;
+const NATURALE = /natural|neural|online|premium|enhanced|siri/i;
+const vid = v => v ? (v.voiceURI || v.name) : "";
 let voices = [];
 function loadV() {
   if (!ss) return;
-  const sc = v => (/en[-_]GB/i.test(v.lang) ? 3 : /en[-_]US/i.test(v.lang) ? 2 : 1) + (/google|natural|premium|enhanced|neural/i.test(v.name) ? 1 : 0);
-  voices = ss.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => sc(b) - sc(a));
+  const sc = v => (NATURALE.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 1 : 0) + (/en[-_]GB/i.test(v.lang) ? 3 : /en[-_]US/i.test(v.lang) ? 2 : 1);
+  const visto = new Set();
+  voices = ss.getVoices().filter(v => {
+    if (!/^en/i.test(v.lang) || BUFFE.test(v.name) || visto.has(vid(v))) return false;
+    visto.add(vid(v)); return true;
+  }).sort((a, b) => sc(b) - sc(a));
+  drawVoices();
+}
+function genere(v) {
+  const g = (CORSO.vg || {})["b:" + vid(v)];
+  if (g) return g;
+  const id = v.name + " " + (v.voiceURI || "");
+  return RF.test(id) ? "f" : RM.test(id) ? "m" : "";
+}
+const curVoice = () => voices.find(v => vid(v) === S.voiceId) || voices[0] || null;
+function drawVoices() {
+  const sel = $("vsel");
+  if (!sel) return;
+  sel.innerHTML = "";
+  if (!voices.length) { sel.add(new Option("Nessuna voce inglese su questo dispositivo", "")); sel.disabled = true; }
+  else {
+    sel.disabled = false;
+    for (const v of voices) {
+      const l = (v.lang || "").replace("_", "-"), g = genere(v);
+      sel.add(new Option((LANGN[l] || l) + " · " + v.name + (g === "f" ? " · donna" : g === "m" ? " · uomo" : "") + (NATURALE.test(v.name) ? " ★" : ""), vid(v)));
+    }
+    sel.value = vid(curVoice());
+  }
+  const pc = !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  $("vhint").textContent = pc && !voices.some(v => NATURALE.test(v.name))
+    ? "Sul PC le voci più naturali sono quelle di Microsoft Edge: apri questa pagina con Edge e scegli una voce con ★."
+    : "★ = voce più naturale. Altre voci si aggiungono dalle impostazioni di sintesi vocale del telefono (di solito Impostazioni › Lingue › Sintesi vocale).";
+}
+function drawRates() {
+  $("rates").innerHTML = "";
+  for (const [t, r] of [["Più lenta", 0.85], ["Normale", 1]]) {
+    const b = document.createElement("button");
+    b.className = "chip" + (S.rate === r ? " on" : "");
+    b.textContent = t;
+    b.onclick = () => { S.rate = r; save(); drawRates(); speak(SAMPLE); };
+    $("rates").appendChild(b);
+  }
 }
 if (ss) { loadV(); try { ss.addEventListener("voiceschanged", loadV); } catch (e) { ss.onvoiceschanged = loadV; } }
 function speak(text) {
   if (!ss || !text) return;
   if (!voices.length) loadV();
   ss.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  if (voices[0]) { u.voice = voices[0]; u.lang = voices[0].lang; } else u.lang = "en-GB";
-  u.rate = /^A/.test(S.level) ? 0.9 : 1;
+  const u = new SpeechSynthesisUtterance(String(text).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ""));
+  const v = curVoice();
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+  u.rate = S.rate || 1;
+  u.pitch = 1;
   setTimeout(() => ss.speak(u), 60);
 }
+$("vsel").onchange = () => { S.voiceId = $("vsel").value; save(); speak(SAMPLE); };
+$("vtry").onclick = () => speak(SAMPLE);
 const spkBtn = text => { const b = document.createElement("button"); b.className = "spk"; b.innerHTML = SPK; b.setAttribute("aria-label", "Ascolta"); b.onclick = e => { e.stopPropagation(); speak(text); }; return b; };
 
 /* ---------- chat ---------- */
@@ -428,7 +487,7 @@ $("mic").onclick = () => listen();
 
 /* ---------- avvio ---------- */
 $("url").value = S.url;
-drawOpts(); drawStats();
+drawOpts(); drawStats(); drawRates(); drawVoices();
 if (S.url) checkUrl();
 </script>
 </body>
