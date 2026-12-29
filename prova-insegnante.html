@@ -15,14 +15,16 @@
 @font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#fbf8f2,#131416);--panel:light-dark(#f1ece2,#1e2024);--ink:light-dark(#1d1d1f,#f1f1f1);--mute:light-dark(#62646b,#a3a6ad);--line:light-dark(#dedede,#33363d);--red:#e0393e;--ok:light-dark(#11825a,#4ccf97);--warn:light-dark(#9a5b00,#f0b45a);--me:light-dark(#fde3e3,#4a2325)}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
 button,input,select{font:inherit;color:inherit}
 .top{background:var(--red);color:#fff;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top))}
 .top .in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px}
-.top a{color:#fff;text-decoration:none;font-family:Archivo,sans-serif;font-weight:600}
+.top a,.top button{color:#fff;text-decoration:none;font-family:Archivo,sans-serif;font-weight:600;background:none;border:0;padding:0;cursor:pointer}
 .top b{font-family:Archivo,sans-serif;font-weight:800;letter-spacing:.02em}
-.wrap{max-width:680px;margin:0 auto;padding:16px 16px 150px}
+.top .sp{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.wrap{max-width:680px;margin:0 auto;padding:16px 16px 40px}
 h1{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:30px;line-height:1.15;margin:8px 0 6px}
 h2{font-family:Archivo,sans-serif;font-weight:800;font-size:19px;margin:0 0 8px}
 .lead{color:var(--mute);margin:0 0 16px}
@@ -50,47 +52,91 @@ input[type=url],input[type=text],select{width:100%;padding:12px;border:1px solid
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--mute);font-weight:400}
-#talk{margin-top:4px}
-.talkh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 10px}
-.talkh span{font-size:14px;color:var(--mute)}
+
+/* ---------- conversazione ---------- */
+#callView{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 16px 6px;gap:8px}
+.av{position:relative;width:min(56vw,30vh,250px);aspect-ratio:1;border-radius:50%}
+.av svg{width:100%;height:100%;display:block;border-radius:50%}
+.av .face{display:none}
+.av.emma .f-emma,.av.james .f-james{display:block}
+.ring{position:absolute;inset:-9px;border-radius:50%;border:4px solid var(--red);opacity:0;pointer-events:none}
+.av.listen .ring{animation:ring 1.3s ease-out infinite}
+@keyframes ring{0%{opacity:.85;transform:scale(.97)}100%{opacity:0;transform:scale(1.09)}}
+.dots{position:absolute;right:-4px;top:4%;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:2px 10px;font-size:22px;line-height:1.2;display:none;letter-spacing:2px}
+.av.think .dots{display:block}
+.dots span{animation:blinkdot 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+@keyframes blinkdot{0%,100%{opacity:.2}50%{opacity:1}}
+.head{transform-box:view-box;transform-origin:100px 140px;transition:transform .35s}
+.av.idle .head,.av.listen .head{animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+.av.listen .head{animation:none;transform:rotate(-4deg)}
+.av.talk .head{animation:bob .9s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.5px) rotate(1deg)}}
+.eye{transform-box:fill-box;transform-origin:center;transition:transform .08s}
+.av.blink .eye{transform:scaleY(.12)}
+.pupils{transition:transform .3s}
+.av.think .pupils{transform:translate(-2px,-4px)}
+.brows{transition:transform .3s}
+.av.happy .brows,.av.think .brows{transform:translateY(-2.5px)}
+.mouth>*{display:none}
+.av[data-v="rest"] .m-rest,.av[data-v="small"] .m-small,.av[data-v="A"] .m-A,.av[data-v="E"] .m-E,.av[data-v="O"] .m-O,.av[data-v="M"] .m-M,.av[data-v="happy"] .m-happy{display:inline}
+.who{font-size:15px;color:var(--mute);text-align:center}
+.who b{color:var(--ink);font-family:Archivo,sans-serif}
+.subs{width:100%;max-width:600px;text-align:center;display:flex;flex-direction:column;gap:6px;min-height:120px}
+.sub-t{font-size:21px;line-height:1.35;cursor:pointer}
+.sub-t:empty{display:none}
+.sub-it{color:var(--mute);font-size:16px}
+.sub-me{color:var(--mute);font-size:15px}
+.sub-me:empty,.sub-fix:empty,.heard:empty{display:none}
+.sub-fix{font-size:15px;align-self:center;padding:6px 12px;border-radius:12px;border:1px solid var(--line)}
+.sub-fix.ok{color:var(--ok);border-color:var(--ok)}
+.sub-fix.bad{border-color:var(--warn)}
+.sub-fix .why{color:var(--mute)}
+.heard{font-size:15px;color:var(--mute);font-style:italic}
+.sub-err{font-size:15px;background:var(--panel);border:1px solid var(--warn);border-radius:12px;padding:8px 12px}
+.sub-err:empty{display:none}
+.controls{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.controls .in{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.modes{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.modes .chip{padding:6px 12px;font-size:15px}
+.ctl{display:flex;align-items:center;justify-content:center;gap:22px}
+.ibtn{border:1px solid var(--line);background:var(--bg);border-radius:50%;width:52px;height:52px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.ibtn svg{width:24px;height:24px}
+.big{width:76px;height:76px;border-radius:50%;background:var(--red);color:#fff;border:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.big svg{width:34px;height:34px}
+.big.on{animation:pulse 1.3s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,57,62,.5)}70%{box-shadow:0 0 0 16px rgba(224,57,62,0)}100%{box-shadow:0 0 0 0 rgba(224,57,62,0)}}
+.biglab{font-size:13px;color:var(--mute);text-align:center;margin-top:-4px}
+.idea{background:var(--panel);border-radius:12px;padding:8px 12px;font-size:15px;text-align:center}
+#say{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.hint2{font-size:13px;color:var(--mute);text-align:center;margin:0}
+button:disabled{opacity:.45;cursor:default}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;z-index:5}
+.sheet .box{background:var(--bg);width:100%;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px 28px}
+.sheet .box .in{max-width:640px;margin:0 auto}
 .chat{display:flex;flex-direction:column;gap:8px}
 .bb{max-width:86%;padding:10px 14px;border-radius:18px;word-wrap:break-word}
-.bb.l{align-self:flex-start;background:var(--panel);border-bottom-left-radius:6px;cursor:pointer}
+.bb.l{align-self:flex-start;background:var(--panel);border-bottom-left-radius:6px}
 .bb.r{align-self:flex-end;background:var(--me);border-bottom-right-radius:6px}
+.bb.lost{opacity:.5}
 .bb .it{color:var(--mute);font-size:15px;margin-top:6px;border-top:1px dashed var(--line);padding-top:6px}
-.bb .meta{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--mute)}
-.spk{border:0;background:transparent;padding:2px;cursor:pointer;color:var(--mute);display:inline-flex;vertical-align:middle}
-.spk svg{width:20px;height:20px}
 .stat{font-size:12px;color:var(--mute);margin-top:4px}
 .fix{align-self:flex-end;max-width:86%;font-size:15px;padding:8px 12px;border-radius:12px;border:1px solid var(--line)}
 .fix.ok{color:var(--ok);border-color:var(--ok)}
 .fix.bad{border-color:var(--warn)}
-.fix.bad b{color:var(--ink)}
 .fix .why{color:var(--mute)}
 .sys{align-self:center;font-size:14px;color:var(--mute);text-align:center;max-width:92%}
-.sys.err{color:var(--ink);background:var(--panel);border:1px solid var(--warn);border-radius:12px;padding:10px 12px}
-.typing::after{content:"";animation:dots 1.2s steps(4) infinite}
-@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-.dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
-.dock .in{max-width:680px;margin:0 auto}
-.heard{font-size:14px;color:var(--mute);min-height:0;margin:0 4px 6px}
-.heard:empty{display:none}
-.idea{background:var(--panel);border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:15px}
-.ibtn{border:1px solid var(--line);background:var(--bg);border-radius:12px;width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
-.ibtn svg{width:22px;height:22px}
-.mic{width:56px;height:56px;border-radius:50%;background:var(--red);color:#fff;border:0}
-.mic svg{width:26px;height:26px}
-.mic.on{animation:pulse 1.2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,57,62,.5)}70%{box-shadow:0 0 0 14px rgba(224,57,62,0)}100%{box-shadow:0 0 0 0 rgba(224,57,62,0)}}
-#say{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-button:disabled{opacity:.45;cursor:default}
 </style>
 </head>
 <body>
+<div id="setupView">
 <div class="top"><div class="in"><a href="./">‹ Corso</a><b>Insegnante AI · prova</b></div></div>
 <main class="wrap">
  <h1>Parla con l'insegnante</h1>
- <p class="lead">Pagina di prova per scegliere il modello di AI. Parli o scrivi in inglese: l'insegnante risponde, corregge la tua frase e ti spiega l'errore in italiano. Se non sai come dire una cosa, scrivila in italiano: ti dirà come si dice.</p>
+ <p class="lead">Una conversazione vera in inglese: l'insegnante risponde, corregge la tua frase e ti spiega l'errore in italiano. Con <b>Mani libere</b> non devi toccare niente: lei parla, poi ti ascolta, e così via.</p>
 
  <details class="card" id="setup" open>
   <summary>1. Collegamento</summary>
@@ -109,7 +155,9 @@ button:disabled{opacity:.45;cursor:default}
   <div class="row"><select id="vsel"></select><button class="btn ghost" id="vtry">Ascolta</button></div>
   <div class="chips" id="rates" style="margin-top:8px"></div>
   <p class="small" id="vhint"></p>
-  <label class="chk"><input type="checkbox" id="voice"> Leggi ad alta voce le risposte</label>
+  <label class="t">Volto</label><div class="chips" id="faces"></div>
+  <label class="chk"><input type="checkbox" id="sayfix"> Dì a voce le correzioni</label>
+  <label class="chk"><input type="checkbox" id="voice"> Leggi ad alta voce le risposte (quando scrivi)</label>
   <label class="chk"><input type="checkbox" id="allit"> Mostra subito l'italiano</label>
   <button class="btn cta" id="start">Inizia la conversazione</button>
   <p class="msg" id="startmsg"></p>
@@ -120,23 +168,101 @@ button:disabled{opacity:.45;cursor:default}
   <div id="cmpt"></div>
   <p class="small" id="today"></p>
  </section>
-
- <section id="talk" hidden>
-  <div class="talkh"><span id="talkinfo"></span><button class="btn ghost" id="restart">Ricomincia</button></div>
-  <div class="chat" id="chat"></div>
- </section>
 </main>
+</div>
 
-<div class="dock" id="dock" hidden><div class="in">
- <div class="idea" id="ideabox" hidden></div>
- <div class="heard" id="heard"></div>
- <div class="row">
-  <button class="ibtn" id="idea" aria-label="Aiutino: cosa posso dire?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg></button>
-  <input type="text" id="say" placeholder="Scrivi la tua frase" autocomplete="off" enterkeyhint="send">
-  <button class="ibtn" id="send" aria-label="Invia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
-  <button class="ibtn mic" id="mic" aria-label="Parla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
+<div id="callView" hidden>
+ <div class="top"><div class="in"><button id="endBtn">‹ Fine</button><span class="sp" id="callinfo"></span><button id="txtBtn">Testo</button></div></div>
+ <div class="stage">
+  <div class="av emma idle" id="av" data-v="rest">
+   <svg class="face f-emma" viewBox="0 0 200 200" aria-label="Emma, l'insegnante" role="img">
+    <defs><clipPath id="cE"><circle cx="100" cy="100" r="100"/></clipPath></defs>
+    <g clip-path="url(#cE)">
+     <circle cx="100" cy="100" r="100" fill="#f7dccd"/>
+     <path d="M28 200 C31 162 62 148 100 148 C138 148 169 162 172 200 Z" fill="#2f7f79"/>
+     <path d="M82 148 Q100 166 118 148" fill="none" stroke="#256660" stroke-width="5"/>
+     <g class="head">
+      <path d="M54 96 C50 52 72 30 100 30 C128 30 150 52 146 96 C148 118 153 134 147 146 C139 157 124 153 117 146 L83 146 C76 153 61 157 53 146 C47 134 52 118 54 96 Z" fill="#5a3825"/>
+      <path d="M88 118 h24 v30 c0 9 -24 9 -24 0 z" fill="#e5ac87"/>
+      <ellipse cx="62" cy="94" rx="7" ry="10" fill="#efbf9c"/>
+      <ellipse cx="138" cy="94" rx="7" ry="10" fill="#efbf9c"/>
+      <circle cx="62" cy="106" r="2.6" fill="#f0b45a"/><circle cx="138" cy="106" r="2.6" fill="#f0b45a"/>
+      <ellipse cx="100" cy="90" rx="38" ry="44" fill="#f5c9a6"/>
+      <path d="M61 86 C59 54 80 41 102 41 C126 41 143 57 140 86 C131 72 115 63 97 65 C84 67 71 75 61 86 Z" fill="#5a3825"/>
+      <g class="brows"><path d="M74 73 q10 -6 20 -1" stroke="#4a2c1d" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M106 72 q10 -5 20 1" stroke="#4a2c1d" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
+      <g class="pupils"><g class="eye"><ellipse cx="84" cy="87" rx="5" ry="6.2" fill="#2b2422"/><circle cx="85.8" cy="84.8" r="1.7" fill="#fff"/></g><g class="eye"><ellipse cx="116" cy="87" rx="5" ry="6.2" fill="#2b2422"/><circle cx="117.8" cy="84.8" r="1.7" fill="#fff"/></g></g>
+      <path d="M100 93 q-4.5 9 0.5 11.5" stroke="#d6966f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <circle cx="74" cy="104" r="7" fill="#f08a7e" opacity=".28"/><circle cx="126" cy="104" r="7" fill="#f08a7e" opacity=".28"/>
+      <g class="mouth">
+       <path class="m-rest" d="M89 113 q11 8 22 0" stroke="#8c3b33" stroke-width="3" fill="none" stroke-linecap="round"/>
+       <ellipse class="m-small" cx="100" cy="115" rx="6" ry="3.6" fill="#6b2a25"/>
+       <g class="m-A"><ellipse cx="100" cy="116" rx="9" ry="8.5" fill="#6b2a25"/><ellipse cx="100" cy="120.5" rx="5" ry="3" fill="#e46f6a"/></g>
+       <g class="m-E"><rect x="88" y="111" width="24" height="8.5" rx="4.2" fill="#6b2a25"/><rect x="90.5" y="111" width="19" height="3" rx="1.5" fill="#fff"/></g>
+       <ellipse class="m-O" cx="100" cy="116" rx="5.6" ry="6.6" fill="#6b2a25"/>
+       <path class="m-M" d="M90 115 h20" stroke="#8c3b33" stroke-width="3.2" stroke-linecap="round"/>
+       <g class="m-happy"><path d="M86 110 q14 17 28 0 z" fill="#6b2a25"/><path d="M88.5 110.4 h23 q-2 4 -11.5 4 q-9.5 0 -11.5 -4z" fill="#fff"/></g>
+      </g>
+     </g>
+    </g>
+   </svg>
+   <svg class="face f-james" viewBox="0 0 200 200" aria-label="James, l'insegnante" role="img">
+    <defs><clipPath id="cJ"><circle cx="100" cy="100" r="100"/></clipPath></defs>
+    <g clip-path="url(#cJ)">
+     <circle cx="100" cy="100" r="100" fill="#d6e6f2"/>
+     <path d="M26 200 C29 160 62 146 100 146 C138 146 171 160 174 200 Z" fill="#2f4b7c"/>
+     <path d="M84 146 L100 168 L116 146" fill="#f4f1ea"/>
+     <path d="M87 118 h26 v28 c0 9 -26 9 -26 0 z" fill="#b97a52"/>
+     <g class="head">
+      <ellipse cx="62" cy="94" rx="7.5" ry="10.5" fill="#c08259"/>
+      <ellipse cx="138" cy="94" rx="7.5" ry="10.5" fill="#c08259"/>
+      <ellipse cx="100" cy="90" rx="38" ry="45" fill="#c98b62"/>
+      <path d="M62 84 C58 50 80 36 102 36 C126 36 145 50 139 84 C136 70 126 60 104 59 C84 58 70 66 62 84 Z" fill="#2d2a26"/>
+      <path d="M68 104 C71 126 86 136 100 136 C114 136 129 126 132 104 C124 120 112 126 100 126 C88 126 76 120 68 104 Z" fill="#2d2a26" opacity=".2"/>
+      <g class="brows"><path d="M73 72 q10 -5 21 -1" stroke="#231f1c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M106 71 q11 -4 21 1" stroke="#231f1c" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+      <g class="pupils"><g class="eye"><ellipse cx="84" cy="87" rx="4.6" ry="5.8" fill="#1f1a17"/><circle cx="85.6" cy="85" r="1.6" fill="#fff"/></g><g class="eye"><ellipse cx="116" cy="87" rx="4.6" ry="5.8" fill="#1f1a17"/><circle cx="117.6" cy="85" r="1.6" fill="#fff"/></g></g>
+      <g fill="none" stroke="#2b2b2b" stroke-width="2.6"><rect x="71" y="77" width="26" height="20" rx="8" fill="#ffffff" fill-opacity=".14"/><rect x="103" y="77" width="26" height="20" rx="8" fill="#ffffff" fill-opacity=".14"/><path d="M97 85 h6"/><path d="M71 84 l-8 -2"/><path d="M129 84 l8 -2"/></g>
+      <path d="M100 94 q-5 9 0.5 12" stroke="#a96d47" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <g class="mouth">
+       <path class="m-rest" d="M89 114 q11 7 22 0" stroke="#5b2a22" stroke-width="3" fill="none" stroke-linecap="round"/>
+       <ellipse class="m-small" cx="100" cy="116" rx="6" ry="3.6" fill="#4a1f1a"/>
+       <g class="m-A"><ellipse cx="100" cy="117" rx="9" ry="8.5" fill="#4a1f1a"/><ellipse cx="100" cy="121.5" rx="5" ry="3" fill="#d7605c"/></g>
+       <g class="m-E"><rect x="88" y="112" width="24" height="8.5" rx="4.2" fill="#4a1f1a"/><rect x="90.5" y="112" width="19" height="3" rx="1.5" fill="#fff"/></g>
+       <ellipse class="m-O" cx="100" cy="117" rx="5.6" ry="6.6" fill="#4a1f1a"/>
+       <path class="m-M" d="M90 116 h20" stroke="#5b2a22" stroke-width="3.2" stroke-linecap="round"/>
+       <g class="m-happy"><path d="M86 111 q14 17 28 0 z" fill="#4a1f1a"/><path d="M88.5 111.4 h23 q-2 4 -11.5 4 q-9.5 0 -11.5 -4z" fill="#fff"/></g>
+      </g>
+     </g>
+    </g>
+   </svg>
+   <span class="ring"></span><span class="dots"><span>•</span><span>•</span><span>•</span></span>
+  </div>
+  <div class="who"><b id="tname">Emma</b> · <span id="tstate">pronta</span></div>
+  <div class="subs">
+   <div class="sub-t" id="subT" title="Tocca per l'italiano"></div>
+   <div class="sub-it" id="subIT" hidden></div>
+   <div class="sub-me" id="subMe"></div>
+   <div class="sub-fix" id="subFix"></div>
+   <div class="heard" id="heard"></div>
+   <div class="sub-err" id="subErr"></div>
+  </div>
  </div>
-</div></div>
+ <div class="controls"><div class="in">
+  <div class="idea" id="ideabox" hidden></div>
+  <div class="modes" id="modes"></div>
+  <div class="ctl" id="ctl">
+   <button class="ibtn" id="idea" aria-label="Aiutino: cosa posso dire?"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg></button>
+   <button class="big" id="mic" aria-label="Parla"></button>
+   <button class="ibtn" id="rep" aria-label="Ripeti l'ultima frase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+  </div>
+  <div class="biglab" id="biglab"></div>
+  <div class="row" id="typeRow" hidden><input type="text" id="say" placeholder="Scrivi la tua frase" autocomplete="off" enterkeyhint="send"><button class="ibtn" id="send" aria-label="Invia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button></div>
+  <p class="hint2" id="modeHint"></p>
+ </div></div>
+ <div class="sheet" id="sheet" hidden><div class="box"><div class="in">
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">La conversazione</h2><button class="btn ghost" id="sheetClose">Chiudi</button></div>
+  <div class="chat" id="chat"></div>
+ </div></div></div>
+</div>
 
 <script>
 "use strict";
@@ -157,15 +283,20 @@ const SCENE = [
   { it: "In aeroporto", en: "You are a check-in agent at an airport. The student is checking in for a flight." },
   { it: "Chiacchierata libera", en: "You are the student's English teacher. Have a relaxed chat about their day, work, family and hobbies." },
 ];
-const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+const MODES = [["free", "Mani libere"], ["ptt", "Premo e parlo"], ["type", "Scrivo"]];
+const ICON = {
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>',
+  spk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="vertical-align:-3px"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
+};
 
-let S = { url: "", model: "gemma", level: "A2", scene: 0, voice: true, allit: false, srLang: "", stats: {}, day: "", dayN: 0, dayNeu: 0, voiceId: "", rate: null };
+let S = { url: "", model: "gemma", level: "A2", scene: 0, voice: true, allit: false, sayfix: true, srLang: "", stats: {}, day: "", dayN: 0, dayNeu: 0, voiceId: "", rate: null, mode: "free", face: "auto" };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const $ = id => document.getElementById(id);
 const num = (x, d = 1) => Number(x).toLocaleString("it-IT", { maximumFractionDigits: d, minimumFractionDigits: 0 });
 const norm = t => String(t || "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
-let conv = [], busyNow = false, lastIdea = "", lastModel = "";
 
 /* ---------- collegamento ---------- */
 function cleanUrl(u) {
@@ -205,7 +336,7 @@ function drawOpts() {
     const b = document.createElement("button");
     b.className = "chip" + (S.model === k ? " on" : "");
     b.innerHTML = MOD[k].name + "<small>" + MOD[k].by + "</small>";
-    b.onclick = () => { S.model = k; save(); drawOpts(); if (conv.length) { sys("Ora risponde " + MOD[k].name + "."); info(); } };
+    b.onclick = () => { S.model = k; save(); drawOpts(); };
     $("models").appendChild(b);
   }
   $("levels").innerHTML = "";
@@ -213,18 +344,27 @@ function drawOpts() {
     const b = document.createElement("button");
     b.className = "chip" + (S.level === l ? " on" : "");
     b.textContent = l;
-    b.onclick = () => { S.level = l; save(); drawOpts(); info(); };
+    b.onclick = () => { S.level = l; save(); drawOpts(); };
     $("levels").appendChild(b);
+  }
+  $("faces").innerHTML = "";
+  for (const [k, t] of [["auto", "Automatico"], ["emma", "Emma"], ["james", "James"]]) {
+    const b = document.createElement("button");
+    b.className = "chip" + (S.face === k ? " on" : "");
+    b.textContent = t;
+    b.onclick = () => { S.face = k; save(); drawOpts(); };
+    $("faces").appendChild(b);
   }
   if (!$("scene").options.length) SCENE.forEach((s, i) => $("scene").add(new Option(s.it, i)));
   $("scene").value = S.scene;
   $("voice").checked = S.voice;
   $("allit").checked = S.allit;
+  $("sayfix").checked = S.sayfix;
 }
 $("scene").onchange = () => { S.scene = +$("scene").value; save(); };
-$("voice").onchange = () => { S.voice = $("voice").checked; save(); if (!S.voice && ss) ss.cancel(); };
-$("allit").onchange = () => { S.allit = $("allit").checked; save(); document.querySelectorAll(".bb .it").forEach(x => x.hidden = !S.allit); };
-function info() { $("talkinfo").textContent = MOD[S.model].name + " · " + S.level + " · " + SCENE[S.scene].it; }
+$("voice").onchange = () => { S.voice = $("voice").checked; save(); };
+$("allit").onchange = () => { S.allit = $("allit").checked; save(); };
+$("sayfix").onchange = () => { S.sayfix = $("sayfix").checked; save(); };
 
 /* ---------- confronto ---------- */
 function drawStats() {
@@ -251,7 +391,7 @@ function addStat(k, ms, neu) {
   save(); drawStats();
 }
 
-/* ---------- voce ---------- */
+/* ---------- voci ---------- */
 const ss = window.speechSynthesis || null;
 // Le scelte fatte nel corso ("Voci uomo e donna" e velocità) valgono anche qui.
 const CORSO = (() => { try { return JSON.parse(localStorage.getItem("eotm-v1") || "{}") || {}; } catch (e) { return {}; } })();
@@ -263,18 +403,21 @@ const RM = /\bmale|daniel|arthur|\balex\b|oliver|david|george|ryan|guy|thomas|an
 const BUFFE = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|kathy|fred\b|deranged|hysterical|eddy|\bflo\b|grandma|grandpa|\breed\b|rocko|sandy|shelley/i;
 const NATURALE = /natural|neural|online|premium|enhanced|siri/i;
 const vid = v => v ? (v.voiceURI || v.name) : "";
-let voices = [];
+let voices = [], itVoices = [];
 function loadV() {
   if (!ss) return;
+  const all = ss.getVoices();
   const sc = v => (NATURALE.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 1 : 0) + (/en[-_]GB/i.test(v.lang) ? 3 : /en[-_]US/i.test(v.lang) ? 2 : 1);
   const visto = new Set();
-  voices = ss.getVoices().filter(v => {
+  voices = all.filter(v => {
     if (!/^en/i.test(v.lang) || BUFFE.test(v.name) || visto.has(vid(v))) return false;
     visto.add(vid(v)); return true;
   }).sort((a, b) => sc(b) - sc(a));
+  itVoices = all.filter(v => /^it/i.test(v.lang)).sort((a, b) => (NATURALE.test(b.name) || /google/i.test(b.name) ? 1 : 0) - (NATURALE.test(a.name) || /google/i.test(a.name) ? 1 : 0));
   drawVoices();
 }
 function genere(v) {
+  if (!v) return "";
   const g = (CORSO.vg || {})["b:" + vid(v)];
   if (g) return g;
   const id = v.name + " " + (v.voiceURI || "");
@@ -305,84 +448,241 @@ function drawRates() {
     const b = document.createElement("button");
     b.className = "chip" + (S.rate === r ? " on" : "");
     b.textContent = t;
-    b.onclick = () => { S.rate = r; save(); drawRates(); speak(SAMPLE); };
+    b.onclick = () => { S.rate = r; save(); drawRates(); say([{ text: SAMPLE }]); };
     $("rates").appendChild(b);
   }
 }
 if (ss) { loadV(); try { ss.addEventListener("voiceschanged", loadV); } catch (e) { ss.onvoiceschanged = loadV; } }
-function speak(text) {
-  if (!ss || !text) return;
-  if (!voices.length) loadV();
-  ss.cancel();
-  const u = new SpeechSynthesisUtterance(String(text).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ""));
-  const v = curVoice();
-  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
-  u.rate = S.rate || 1;
-  u.pitch = 1;
-  setTimeout(() => ss.speak(u), 60);
-}
-$("vsel").onchange = () => { S.voiceId = $("vsel").value; save(); speak(SAMPLE); };
-$("vtry").onclick = () => speak(SAMPLE);
-const spkBtn = text => { const b = document.createElement("button"); b.className = "spk"; b.innerHTML = SPK; b.setAttribute("aria-label", "Ascolta"); b.onclick = e => { e.stopPropagation(); speak(text); }; return b; };
+$("vsel").onchange = () => { S.voiceId = $("vsel").value; save(); say([{ text: SAMPLE }]); };
+$("vtry").onclick = () => say([{ text: SAMPLE }]);
 
-/* ---------- chat ---------- */
+/* ---------- volto ---------- */
+const av = $("av");
+const faceKey = () => S.face === "emma" || S.face === "james" ? S.face : genere(curVoice()) === "m" ? "james" : "emma";
+const tName = () => faceKey() === "james" ? "James" : "Emma";
+function setFace() {
+  const k = faceKey();
+  av.classList.toggle("emma", k === "emma");
+  av.classList.toggle("james", k === "james");
+  $("tname").textContent = tName();
+}
+function setMouth(v) { av.dataset.v = v; }
+(function blinker() {
+  setTimeout(() => { av.classList.add("blink"); setTimeout(() => av.classList.remove("blink"), 140); blinker(); }, 2200 + Math.random() * 3300);
+})();
+// Forme della bocca lettera per lettera: A aperta, E larga, O tonda, M chiusa.
+function visemi(text) {
+  const out = [];
+  for (const ch of String(text).toLowerCase()) {
+    if (/[aàá]/.test(ch)) out.push("A");
+    else if (/[eiyèéì]/.test(ch)) out.push("E");
+    else if (/[ouwòóù]/.test(ch)) out.push("O");
+    else if (/[mbp]/.test(ch)) out.push("M");
+    else if (/[.,!?;:]/.test(ch)) out.push("rest");
+    else if (/\s/.test(ch)) out.push("small");
+    else out.push("small");
+  }
+  return out;
+}
+let mouthT = null, mouthI = 0, mouthSeq = [];
+function mouthStart(text, rate) {
+  mouthStop(true);
+  mouthSeq = visemi(text); mouthI = 0;
+  mouthT = setInterval(() => {
+    let v = mouthI < mouthSeq.length ? mouthSeq[mouthI++] : ["small", "A", "E", "rest"][Math.floor(Math.random() * 4)];
+    setMouth(v);
+  }, Math.round(1000 / (14 * (rate || 1))));
+}
+function mouthStop(keep) { clearInterval(mouthT); mouthT = null; if (!keep) setMouth(av.classList.contains("happy") ? "happy" : "rest"); }
+
+/* ---------- stati ---------- */
+let phase = "idle";
+const STATO = { idle: "pronta", talk: "parla", listen: "ti ascolta…", think: "sta pensando…", pause: "in pausa" };
+function setPhase(p) {
+  phase = p;
+  av.classList.remove("idle", "talk", "listen", "think");
+  av.classList.add(p === "pause" ? "idle" : p);
+  let st = STATO[p];
+  if (p === "idle") st = faceKey() === "james" ? "pronto" : "pronta";
+  $("tstate").textContent = st;
+  drawBig();
+}
+function happy(on) {
+  av.classList.toggle("happy", on);
+  if (!mouthT) setMouth(on ? "happy" : "rest");
+}
+
+/* ---------- parlare ---------- */
+let sayId = 0;
+function stopSpeech() { sayId++; if (ss) ss.cancel(); mouthStop(); if (phase === "talk") setPhase("idle"); }
+// Pronuncia una o più frasi una dopo l'altra, muovendo la bocca. Alla fine chiama done().
+function say(parts, done) {
+  const id = ++sayId;
+  if (ss) ss.cancel();
+  parts = parts.filter(p => p && p.text);
+  let i = 0;
+  const next = () => {
+    if (id !== sayId) return;
+    if (i >= parts.length) { mouthStop(); if (phase === "talk") setPhase("idle"); if (done) done(); return; }
+    const p = parts[i++];
+    const text = String(p.text).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "");
+    const rate = p.lang === "it" ? 1 : (S.rate || 1);
+    setPhase("talk");
+    let finito = false, avviato = false;
+    const fine = () => { if (finito || id !== sayId) return; finito = true; clearInterval(poll); clearTimeout(tmax); mouthStop(); setTimeout(next, 250); };
+    const stima = text.length / (12 * rate) * 1000 + 2500;
+    const tmax = setTimeout(fine, stima + 4000);
+    let poll = null;
+    if (!ss) { mouthStart(text, rate); setTimeout(fine, stima - 2000); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    const v = p.lang === "it" ? itVoices[0] : curVoice();
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = p.lang === "it" ? "it-IT" : "en-GB";
+    u.rate = rate; u.pitch = 1;
+    u.onstart = () => { avviato = true; mouthStart(text, rate); };
+    u.onboundary = e => { if (typeof e.charIndex === "number") mouthI = e.charIndex; };
+    u.onend = fine; u.onerror = fine;
+    setTimeout(() => {
+      if (id !== sayId) return;
+      ss.speak(u);
+      // Alcuni telefoni non segnalano la fine: dopo l'inizio controllo anche se la voce si è fermata davvero.
+      let ferma = 0;
+      poll = setInterval(() => {
+        if (!avviato) return;
+        ferma = !ss.speaking && !ss.pending ? ferma + 1 : 0;
+        if (ferma >= 3) fine();
+      }, 400);
+    }, 60);
+  };
+  next();
+}
+
+/* ---------- conversazione ---------- */
+let conv = [], busyNow = false, last = null, active = false, paused = false, silenzi = 0, wake = null, retry = false;
+const voceOn = () => S.mode !== "type" || S.voice;
+function info() { $("callinfo").textContent = tName() + " · " + SCENE[S.scene].it + " · " + S.level; }
+function drawModes() {
+  $("modes").innerHTML = "";
+  for (const [k, t] of MODES) {
+    const b = document.createElement("button");
+    b.className = "chip" + (S.mode === k ? " on" : "");
+    b.textContent = t;
+    b.onclick = () => setMode(k);
+    $("modes").appendChild(b);
+  }
+  $("typeRow").hidden = S.mode !== "type";
+  $("mic").hidden = S.mode === "type";
+  $("biglab").hidden = S.mode === "type";
+  $("modeHint").textContent = S.mode === "free"
+    ? "Puoi dire: «repeat» (ripeti), «help» (aiuto), «translate» (traduci), «slower» (più piano), «stop». Alla guida: telefono nel supporto, solo voce."
+    : S.mode === "ptt" ? "Tocca il microfono ogni volta che vuoi parlare." : "Scrivi in inglese. Se non sai come si dice, scrivilo in italiano.";
+  drawBig();
+}
+function setMode(k) {
+  if (S.mode === k) return;
+  S.mode = k; save();
+  stopListen();
+  if (k !== "free") { paused = false; if (phase === "pause") setPhase("idle"); }
+  drawModes();
+  if (k === "free" && active && !busyNow && phase !== "talk") { paused = false; silenzi = 0; listenSoon(); }
+}
+function drawBig() {
+  const b = $("mic");
+  let ic = "mic", lab = "Tocca e parla";
+  if (retry) { ic = "play"; lab = "Riprova"; }
+  else if (S.mode === "free") {
+    if (paused) { ic = "play"; lab = "Riprendi"; }
+    else if (phase === "listen") { ic = "pause"; lab = "Pausa"; }
+    else if (phase === "talk") { ic = "mic"; lab = "Interrompi e parla"; }
+    else { ic = "pause"; lab = "Pausa"; }
+  } else if (phase === "listen") { ic = "pause"; lab = "Ho finito"; }
+  b.innerHTML = ICON[ic];
+  b.classList.toggle("on", phase === "listen");
+  b.setAttribute("aria-label", lab);
+  $("biglab").textContent = lab;
+}
+function err(msg, conRiprova) {
+  const box = $("subErr");
+  box.textContent = msg || "";
+  if (msg && conRiprova) {
+    const b = document.createElement("button"); b.className = "btn ghost"; b.style.cssText = "display:block;margin:8px auto 0;padding:6px 14px"; b.textContent = "Riprova";
+    b.onclick = () => { if (busyNow) return; retry = false; paused = false; err(""); ask(); };
+    box.appendChild(b);
+  }
+}
+async function keepAwake(on) {
+  try {
+    if (on && "wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); }
+    if (!on && wake) { const w = wake; wake = null; await w.release(); }
+  } catch (e) { wake = null; }
+}
+document.addEventListener("visibilitychange", () => {
+  if (!active) return;
+  if (document.visibilityState === "visible") keepAwake(true);
+  else { pausa(); }
+});
+
+/* testo completo della conversazione (pulsante "Testo") */
 const chat = $("chat");
-function scrollEnd(el) { setTimeout(() => el.scrollIntoView({ block: "end", behavior: "smooth" }), 30); }
-function sys(text, cls) { const el = document.createElement("div"); el.className = "sys " + (cls || ""); el.textContent = text; chat.appendChild(el); scrollEnd(el); return el; }
+function sys(text) { const el = document.createElement("div"); el.className = "sys"; el.textContent = text; chat.appendChild(el); return el; }
 function addMe(text) {
-  const el = document.createElement("div"); el.className = "bb r"; el.textContent = text; chat.appendChild(el); scrollEnd(el);
+  const el = document.createElement("div"); el.className = "bb r"; el.textContent = text; chat.appendChild(el);
   const m = { role: "user", content: text, el }; conv.push(m); return m;
 }
 function addTeacher(j, ms) {
   const el = document.createElement("div"); el.className = "bb l";
   const en = document.createElement("div"); en.textContent = j.reply; el.appendChild(en);
-  const it = document.createElement("div"); it.className = "it"; it.textContent = j.it || "(traduzione non arrivata)"; it.hidden = !S.allit; el.appendChild(it);
-  const meta = document.createElement("div"); meta.className = "meta"; meta.appendChild(spkBtn(j.reply));
-  const tip = document.createElement("span"); tip.textContent = "Tocca per l'italiano"; meta.appendChild(tip); el.appendChild(meta);
+  const it = document.createElement("div"); it.className = "it"; it.textContent = j.it || "(traduzione non arrivata)"; el.appendChild(it);
   const st = document.createElement("div"); st.className = "stat";
-  st.textContent = MOD[j.model] ? MOD[j.model].name : j.model;
-  st.textContent += " · " + num(ms / 1000) + " s" + (j.tin !== null && j.tout !== null ? " · " + j.tin + " + " + j.tout + " token ≈ " + num(j.neuroni) + " neuroni" : "");
+  st.textContent = (MOD[j.model] ? MOD[j.model].name : j.model) + " · " + num(ms / 1000) + " s" + (j.tin !== null && j.tout !== null ? " · " + j.tin + " + " + j.tout + " token ≈ " + num(j.neuroni) + " neuroni" : "");
   el.appendChild(st);
-  el.onclick = () => { it.hidden = !it.hidden; };
-  chat.appendChild(el); scrollEnd(el);
+  chat.appendChild(el);
   conv.push({ role: "assistant", reply: j.reply, el });
 }
+const giusto = (j, me) => j.fix === "OK" || (j.fix && me && norm(j.fix) === norm(me.content));
 function addFix(me, j) {
   const el = document.createElement("div");
-  const ok = j.fix === "OK" || (j.fix && norm(j.fix) === norm(me.content));
-  if (ok) { el.className = "fix ok"; el.textContent = "✓ Giusto!"; }
+  if (giusto(j, me)) { el.className = "fix ok"; el.textContent = "✓ Giusto!"; }
   else if (j.fix) {
     el.className = "fix bad";
     el.append("Meglio: ");
     const b = document.createElement("b"); b.textContent = j.fix; el.appendChild(b);
-    el.appendChild(spkBtn(j.fix));
     if (j.note) { el.appendChild(document.createElement("br")); const w = document.createElement("span"); w.className = "why"; w.textContent = j.note; el.appendChild(w); }
   } else return;
   me.el.after(el);
 }
+/* sottotitoli sotto il volto */
+function showTeacher(j) {
+  $("subT").textContent = j.reply;
+  $("subIT").textContent = j.it || "";
+  $("subIT").hidden = !S.allit || !j.it;
+}
+$("subT").onclick = () => { if ($("subIT").textContent) $("subIT").hidden = !$("subIT").hidden; };
+function showFix(me, j) {
+  const f = $("subFix");
+  f.className = "sub-fix"; f.innerHTML = "";
+  if (!me) return;
+  if (giusto(j, me)) { f.classList.add("ok"); f.textContent = "✓ Giusto!"; }
+  else if (j.fix) {
+    f.classList.add("bad");
+    f.append("Meglio: ");
+    const b = document.createElement("b"); b.textContent = j.fix; f.appendChild(b);
+    if (j.note) { f.appendChild(document.createElement("br")); const w = document.createElement("span"); w.className = "why"; w.textContent = j.note; f.appendChild(w); }
+  }
+}
 const ERR = {
   limite: "L'insegnante ha finito le risposte gratuite di oggi. Riprende dopo l'1 di notte (le 2 con l'ora legale).",
-  pagamento: "Questo modello ora su Cloudflare è a pagamento. Scegline un altro qui sopra.",
+  pagamento: "Questo modello ora su Cloudflare è a pagamento. Scegline un altro.",
   occupato: "I server di Cloudflare sono occupati. Riprova tra qualche secondo.",
   origine: "L'insegnante non accetta richieste da questa pagina.",
   binding: "Manca il collegamento con l'AI su Cloudflare (binding AI).",
-  rete: "Non riesco a raggiungere l'insegnante. Controlla la connessione e l'indirizzo.",
+  rete: "Non riesco a raggiungere l'insegnante. Controlla la connessione.",
   json: "Risposta non valida dall'insegnante.",
 };
-function showErr(code, detail) {
-  const el = sys((ERR[code] || "Qualcosa non ha funzionato.") + (detail ? " (" + detail + ")" : code && !ERR[code] ? " (codice: " + code + ")" : ""), "err");
-  const b = document.createElement("button"); b.className = "btn ghost"; b.style.marginTop = "8px"; b.textContent = "Riprova";
-  b.onclick = () => { el.remove(); ask(); };
-  el.appendChild(document.createElement("br")); el.appendChild(b);
-}
-function setBusy(v) { busyNow = v; ["send", "mic", "idea"].forEach(id => $(id).disabled = v); }
-
 async function ask() {
-  setBusy(true);
-  $("ideabox").hidden = true;
-  const typing = sys("L'insegnante scrive", "typing");
+  busyNow = true; setPhase("think"); err(""); $("ideabox").hidden = true; happy(false);
+  const sceneEn = SCENE[S.scene].en + " Your name is " + tName() + ".";
   const body = {
-    model: S.model, level: S.level, scene: SCENE[S.scene].en,
+    model: S.model, level: S.level, scene: sceneEn,
     history: conv.slice(-12).map(m => ({ role: m.role, content: String(m.role === "assistant" ? m.reply : m.content).slice(0, 450) })),
   };
   const t0 = performance.now();
@@ -391,99 +691,205 @@ async function ask() {
     r = await fetch(S.url + "/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     j = await r.json().catch(() => ({ error: "json" }));
   } catch (e) { j = { error: "rete" }; }
-  typing.remove();
+  busyNow = false;
+  if (!active) return;
   const ms = Math.round(performance.now() - t0);
-  if (!r || !r.ok || j.error || !j.reply) { setBusy(false); showErr(j.error || "json", j.detail); return; }
+  if (!r || !r.ok || j.error || !j.reply) {
+    const code = j.error || "json";
+    err((ERR[code] || "Qualcosa non ha funzionato.") + (j.detail ? " (" + j.detail + ")" : !ERR[code] ? " (codice: " + code + ")" : ""), true);
+    sys("Errore: " + (ERR[code] || code));
+    retry = true; paused = true; setPhase("pause");
+    // A voce, per chi non guarda lo schermo (per esempio alla guida).
+    if (S.mode !== "type") say([{ text: code === "limite" ? "Per oggi ho finito le risposte gratuite. Riprendiamo domani!" : "Scusa, c'è un problema. Tocca il pulsante per riprovare.", lang: "it" }], () => setPhase("pause"));
+    return;
+  }
+  retry = false;
   const me = conv.length && conv[conv.length - 1].role === "user" ? conv[conv.length - 1] : null;
-  if (me) addFix(me, j);
+  if (me) { addFix(me, j); showFix(me, j); }
   addTeacher(j, ms);
+  showTeacher(j);
   addStat(j.model, ms, j.neuroni);
-  lastIdea = j.idea || "";
-  lastModel = j.model;
-  setBusy(false);
-  if (S.voice) speak(j.reply);
+  last = j;
+  const ok = me && giusto(j, me);
+  happy(!!ok);
+  setPhase("idle");
+  const parti = [];
+  if (me && !ok && j.fix && S.sayfix) parti.push({ text: "We say: " + j.fix });
+  parti.push({ text: j.reply });
+  if (voceOn()) say(parti, dopoInsegnante); else dopoInsegnante();
 }
-function send(text) {
+function dopoInsegnante() {
+  happy(false);
+  if (!active) return;
+  if (S.mode === "free" && !paused) listenSoon(); else setPhase(paused && S.mode === "free" ? "pause" : "idle");
+}
+function invia(text) {
   text = String(text || "").trim().slice(0, 400);
-  if (!text || busyNow) return;
-  $("say").value = "";
+  if (!text || busyNow || !active) return;
+  stopSpeech();
+  $("say").value = ""; $("heard").textContent = "";
+  // Se la frase precedente è rimasta senza risposta (errore), non la rimando.
+  const prima = conv[conv.length - 1];
+  if (prima && prima.role === "user") { conv.pop(); prima.el.classList.add("lost"); }
+  retry = false; err("");
   addMe(text);
+  $("subMe").textContent = "Tu: «" + text + "»";
+  $("subFix").textContent = ""; $("subFix").className = "sub-fix";
   ask();
 }
-$("send").onclick = () => send($("say").value);
-$("say").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); send($("say").value); } });
-$("idea").onclick = () => {
-  const box = $("ideabox");
-  if (!box.hidden) { box.hidden = true; return; }
-  box.innerHTML = "";
-  if (!lastIdea) { box.textContent = "Nessun suggerimento per ora."; box.hidden = false; return; }
-  box.append("Potresti dire: «");
-  const b = document.createElement("b"); b.textContent = lastIdea; box.appendChild(b);
-  box.append("» ");
-  box.appendChild(spkBtn(lastIdea));
-  const use = document.createElement("button"); use.className = "btn ghost"; use.style.padding = "4px 10px"; use.textContent = "Usa";
-  use.onclick = () => { $("say").value = lastIdea; box.hidden = true; $("say").focus(); };
-  box.appendChild(use);
-  box.hidden = false;
-};
-
-async function start() {
-  if (!S.url) { $("startmsg").textContent = "Prima incolla l'indirizzo dell'insegnante (punto 1)."; $("setup").open = true; $("url").focus(); return; }
-  $("startmsg").textContent = "";
-  if (ss) { try { ss.speak(new SpeechSynthesisUtterance("")); } catch (e) {} }
-  conv = []; chat.innerHTML = ""; lastIdea = "";
-  $("talk").hidden = false; $("dock").hidden = false;
-  info();
-  sys("Situazione: " + SCENE[S.scene].it + ". Inizia l'insegnante.");
-  await ask();
+/* comandi a voce (in inglese, detti da soli) */
+const COMANDI = [
+  [/^(please )?(repeat|repeat it|say it again|say that again|again|sorry|pardon|what)( please)?$/, "repeat"],
+  [/^(help|help me|hint|idea|i don'?t know|i do not know)( please)?$/, "help"],
+  [/^(translate|translate it|translation|in italian|italian|what does it mean)( please)?$/, "translate"],
+  [/^(slower|slowly|more slowly|speak slowly|speak more slowly|slow down)( please)?$/, "slower"],
+  [/^(stop|pause|stop listening|wait)( please)?$/, "stop"],
+];
+function comando(text) {
+  const t = norm(text);
+  for (const [re, c] of COMANDI) if (re.test(t)) return c;
+  return "";
 }
-$("start").onclick = start;
-$("restart").onclick = start;
+function eseguiComando(c) {
+  $("heard").textContent = "";
+  if (c === "stop") { say([{ text: "OK, I'll wait for you." }], () => pausa()); return; }
+  if (!last) { listenSoon(); return; }
+  if (c === "repeat") say([{ text: last.reply }], dopoInsegnante);
+  else if (c === "slower") { S.rate = 0.85; save(); drawRates(); say([{ text: last.reply }], dopoInsegnante); }
+  else if (c === "help") { mostraIdea(); say([{ text: last.idea ? "You could say: " + last.idea : "Take your time." }], dopoInsegnante); }
+  else if (c === "translate") {
+    if (last.it) { $("subIT").hidden = false; say([{ text: last.it, lang: "it" }], dopoInsegnante); }
+    else dopoInsegnante();
+  }
+}
+function mostraIdea() {
+  const box = $("ideabox");
+  box.innerHTML = "";
+  if (!last || !last.idea) { box.textContent = "Nessun suggerimento per ora."; box.hidden = false; return; }
+  box.append("Potresti dire: «");
+  const b = document.createElement("b"); b.textContent = last.idea; box.appendChild(b);
+  box.append("»");
+  if (S.mode === "type") {
+    const use = document.createElement("button"); use.className = "btn ghost"; use.style.cssText = "padding:4px 10px;margin-left:8px"; use.textContent = "Usa";
+    use.onclick = () => { $("say").value = last.idea; box.hidden = true; $("say").focus(); };
+    box.appendChild(use);
+  }
+  box.hidden = false;
+}
+function pausa() {
+  paused = true;
+  stopListen(); stopSpeech();
+  setPhase("pause");
+}
 
 /* ---------- microfono ---------- */
 const SRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-let rec = null;
+let rec = null, ascoltoT = null;
 const MICERR = {
-  "not-allowed": "Il microfono è bloccato per questo sito. In Chrome tocca i tre puntini ⋮ › Impostazioni › Impostazioni sito › Microfono e attivalo. Intanto puoi scrivere.",
-  "service-not-allowed": "Il servizio vocale del telefono non è disponibile. Puoi scrivere la frase.",
+  "not-allowed": "Il microfono è bloccato per questo sito. In Chrome tocca i tre puntini ⋮ › Impostazioni › Impostazioni sito › Microfono e attivalo.",
+  "service-not-allowed": "Il servizio vocale del telefono non è disponibile. Usa «Scrivo».",
   "network": "Serve la connessione a internet per riconoscere la voce.",
   "audio-capture": "Il microfono è usato da un'altra app (chiamata, registratore). Chiudila e riprova.",
-  "aborted": "L'ascolto si è interrotto. Tocca di nuovo il microfono.",
 };
-const heard = t => { $("heard").textContent = t; };
-function listen(langTry) {
-  if (!SRec) { heard("Su questo telefono il riconoscimento vocale non c'è: scrivi la frase."); return; }
-  if (rec && !langTry) { try { rec.stop(); } catch (e) {} return; }
-  if (busyNow) return;
-  if (ss) ss.cancel();
+function listenSoon() { clearTimeout(ascoltoT); ascoltoT = setTimeout(() => { if (active && !busyNow && phase !== "talk") listen(); }, 350); }
+function stopListen() { clearTimeout(ascoltoT); if (rec) { const r = rec; rec = null; try { r.abort(); } catch (e) {} } if (phase === "listen") setPhase(paused ? "pause" : "idle"); }
+function listen(langTry, aMano) {
+  if (!active) return;
+  if (!SRec) { err("Su questo telefono il riconoscimento vocale non c'è: usa «Scrivo»."); paused = true; setPhase("pause"); return; }
+  if (langTry === undefined) langTry = "";
+  if (rec && !langTry) return;
+  if (ss && ss.speaking) stopSpeech();
   let r;
-  try { r = new SRec(); } catch (e) { heard("Il microfono non si è avviato. Riprova. (codice: create)"); return; }
+  try { r = new SRec(); } catch (e) { err("Il microfono non si è avviato (codice: create)."); paused = true; setPhase("pause"); return; }
   const lang = langTry || S.srLang || "en-GB";
   rec = r; r.lang = lang; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
-  let fin = "", live = "", err = "", started = false;
-  const on = () => { if (started) return; started = true; $("mic").classList.add("on"); heard("Ti ascolto… parla adesso"); };
+  let fin = "", live = "", errore = "", partito = false;
+  const on = () => { if (partito) return; partito = true; setPhase("listen"); };
   r.onstart = on; r.onaudiostart = on;
   r.onresult = e => {
     on(); fin = ""; live = "";
     for (let i = 0; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) fin += x[0].transcript + " "; else live += x[0].transcript; }
-    heard("«" + (fin + live).trim() + "»");
+    $("heard").textContent = "«" + (fin + live).trim() + "»";
   };
-  r.onerror = e => { err = e.error || "x"; };
+  r.onerror = e => { errore = e.error || "x"; };
   r.onend = () => {
-    if (rec === r) rec = null;
-    $("mic").classList.remove("on");
-    const said = (fin || live).trim();
-    if (said) { heard(""); send(said); return; }
-    if (err === "language-not-supported" && lang !== "en-US") { S.srLang = "en-US"; save(); listen("en-US"); return; }
-    heard((MICERR[err] || "Non ho sentito nulla. Tocca il microfono, aspetta «Ti ascolto…» e parla.") + (err ? " (codice: " + err + ")" : ""));
+    if (rec !== r) return; // fermato da noi
+    rec = null;
+    const detto = (fin || live).trim();
+    if (detto) {
+      setPhase("idle"); silenzi = 0; err("");
+      const c = comando(detto);
+      if (c) eseguiComando(c); else invia(detto);
+      return;
+    }
+    $("heard").textContent = "";
+    if (errore === "language-not-supported" && lang !== "en-US") { S.srLang = "en-US"; save(); listen("en-US", aMano); return; }
+    // Alcuni telefoni (per esempio iPhone) fanno partire il microfono solo con un tocco.
+    if (errore === "not-allowed" && !aMano) { err("Tocca il pulsante del microfono per parlare."); paused = true; setPhase("pause"); return; }
+    if (MICERR[errore]) { err(MICERR[errore] + " (codice: " + errore + ")"); paused = true; setPhase("pause"); return; }
+    silenzio();
   };
-  heard("Avvio del microfono…");
-  try { r.start(); } catch (e) { rec = null; heard("Il microfono non si è avviato. Riprova. (codice: start)"); return; }
+  try { r.start(); } catch (e) { rec = null; err("Il microfono non si è avviato. Tocca il pulsante. (codice: start)"); paused = true; setPhase("pause"); return; }
   setTimeout(() => {
-    if (!started && rec === r) { try { r.abort(); } catch (e) {} rec = null; $("mic").classList.remove("on"); heard("Il microfono non risponde. Puoi scrivere la frase. (codice: nessuna risposta)"); }
+    if (!partito && rec === r) { rec = null; try { r.abort(); } catch (e) {} err("Il microfono non risponde. Tocca il pulsante per riprovare. (codice: nessuna risposta)"); paused = true; setPhase("pause"); }
   }, 8000);
 }
-$("mic").onclick = () => listen();
+function silenzio() {
+  if (S.mode !== "free" || paused) { setPhase(paused ? "pause" : "idle"); $("heard").textContent = S.mode === "ptt" ? "Non ho sentito nulla. Tocca il microfono e parla." : ""; return; }
+  silenzi++;
+  if (silenzi === 1) listenSoon();
+  else if (silenzi === 2) { mostraIdea(); say([{ text: last && last.idea ? "Take your time. You could say: " + last.idea : "Take your time." }], dopoInsegnante); }
+  else say([{ text: "I'll wait for you. Tap the button when you're ready." }], () => pausa());
+}
+
+/* ---------- pulsanti ---------- */
+$("mic").onclick = () => {
+  if (!active || busyNow) return;
+  err("");
+  if (retry) { retry = false; paused = false; ask(); return; }
+  if (S.mode === "free") {
+    if (paused) { paused = false; silenzi = 0; if (phase !== "talk") listen("", true); return; }
+    if (phase === "talk") { stopSpeech(); listen("", true); return; }
+    pausa();
+    return;
+  }
+  if (phase === "listen") { if (rec) { try { rec.stop(); } catch (e) {} } return; }
+  stopSpeech(); listen("", true);
+};
+$("rep").onclick = () => { if (last && active) { stopListen(); say([{ text: last.reply }], dopoInsegnante); } };
+$("idea").onclick = () => {
+  if (!$("ideabox").hidden) { $("ideabox").hidden = true; return; }
+  mostraIdea();
+  if (last && last.idea && voceOn()) { stopListen(); say([{ text: last.idea }], dopoInsegnante); }
+};
+$("send").onclick = () => invia($("say").value);
+$("say").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); invia($("say").value); } });
+$("txtBtn").onclick = () => { $("sheet").hidden = false; };
+$("sheetClose").onclick = () => { $("sheet").hidden = true; };
+$("sheet").onclick = e => { if (e.target === $("sheet")) $("sheet").hidden = true; };
+
+function start() {
+  if (!S.url) { $("startmsg").textContent = "Prima incolla l'indirizzo dell'insegnante (punto 1)."; $("setup").open = true; $("url").focus(); return; }
+  $("startmsg").textContent = "";
+  if (ss) { try { ss.cancel(); ss.speak(new SpeechSynthesisUtterance(" ")); } catch (e) {} }
+  conv = []; chat.innerHTML = ""; last = null; retry = false; paused = false; silenzi = 0;
+  $("subT").textContent = ""; $("subIT").hidden = true; $("subMe").textContent = ""; $("subFix").textContent = ""; $("subFix").className = "sub-fix"; $("heard").textContent = ""; err("");
+  active = true;
+  setFace(); info(); drawModes(); setPhase("idle");
+  $("setupView").hidden = true; $("callView").hidden = false; window.scrollTo(0, 0);
+  sys("Situazione: " + SCENE[S.scene].it + " · " + MOD[S.model].name + " · " + S.level);
+  keepAwake(true);
+  ask();
+}
+function fine() {
+  active = false; paused = false;
+  stopListen(); stopSpeech();
+  keepAwake(false);
+  $("callView").hidden = true; $("setupView").hidden = false; $("sheet").hidden = true;
+  drawStats();
+}
+$("start").onclick = start;
+$("endBtn").onclick = fine;
 
 /* ---------- avvio ---------- */
 $("url").value = S.url;
